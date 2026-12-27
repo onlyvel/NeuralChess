@@ -4,6 +4,8 @@ import { build } from "vite";
 
 const root = process.cwd();
 const tempDir = resolve(root, "dist/.build");
+const modelSource = resolve(root, "models/neuralchess_phase3b.onnx");
+const modelManifestSource = resolve(root, "models/manifest.json");
 const targets = process.argv[2] === "all" ? ["chrome", "firefox"] : [process.argv[2]];
 
 if (targets.some((target) => !["chrome", "firefox"].includes(target))) {
@@ -25,8 +27,12 @@ const common = {
 
 for (const target of targets) {
   const outputDir = resolve(root, "dist", target);
+  const modelDir = resolve(outputDir, "models");
   mkdirSync(outputDir, { recursive: true });
+  mkdirSync(modelDir, { recursive: true });
   cpSync(tempDir, outputDir, { recursive: true });
+  cpSync(modelSource, resolve(modelDir, "neuralchess_phase3b.onnx"));
+  cpSync(modelManifestSource, resolve(modelDir, "manifest.json"));
 
   const manifest = target === "chrome"
     ? {
