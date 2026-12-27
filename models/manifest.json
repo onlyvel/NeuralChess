@@ -1,8 +1,8 @@
 {
-  "modelVersion": "0.0.0-untrained",
-  "status": "not-trained",
-  "modelUrl": null,
-  "sha256": null,
+  "modelVersion": "0.3.0-phase3b",
+  "status": "ready",
+  "modelUrl": "models/neuralchess_phase3b.onnx",
+  "sha256": "f783dfd26d149c77d17a3b5ee3c21045bb8e92b195807be3b4767daf2162c31b",
   "input": {
     "name": "input",
     "shape": [1, 18, 8, 8]
