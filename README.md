@@ -1,22 +1,22 @@
 # NeuralChess
 
-A browser-based neural chess project targeting Chrome and Firefox.
+A browser-based neural chess project, currently targeting Firefox only.
 
 ## Current status
 
-NeuralChess now has:
-- Chrome and Firefox extension builds.
+NeuralChess has:
+- A Firefox Manifest V3 extension build and automated GitHub Release packaging.
 - A deterministic chess-rules core with automated tests.
 - An 18-plane neural input encoder and 20,480-action policy contract.
 - ONNX Runtime Web inference with WebGPU-first and WASM fallback.
 - A standalone playable board with clock controls and cancellable AI turns.
 - A PyTorch residual-attention policy/value model, supervised training, neural self-play, and evaluation scripts.
-- A first real prototype checkpoint exported to ONNX and packaged with a SHA-256-validated model manifest.
-- IndexedDB opt-in local experience storage and CI checks for both browser packages.
+- A prototype checkpoint exported to ONNX and packaged with a SHA-256-validated model manifest.
+- IndexedDB opt-in local experience storage and CI checks for the Firefox package.
 
 **Model maturity:** the current checkpoint is a working prototype trained from a deliberately small Lichess sample (500 sampled games), followed by a short self-play run. ONNX export and CPU inference were validated. A smoke match against random legal moves completed, but this is not an Elo rating or evidence of competitive strength. The model still needs larger-scale training, stronger evaluation, calibration, and low-memory device benchmarks.
 
-The current build artifacts are engineering/test builds. Mozilla signing and public add-on publication are intentionally deferred until the engine and browser integration are more complete.
+The Firefox ZIP is published as a rolling GitHub Release after successful CI on `main`. Mozilla signing and public add-on publication remain separate steps.
 
 ## Train and improve the model
 
@@ -35,9 +35,10 @@ Training compute, GPU access, quotas, and session limits depend on the provider.
 ```bash
 npm install
 npm run check
+npm run build
 ```
 
-Chrome and Firefox packages are generated under `dist/chrome` and `dist/firefox`.
+The Firefox package is generated under `dist/firefox`. The CI workflow publishes `NeuralChess-Firefox.zip` to the [GitHub Releases page](https://github.com/onlyvel/NeuralChess/releases).
 
 ## Fair play
 
