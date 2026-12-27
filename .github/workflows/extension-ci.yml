@@ -21,6 +21,8 @@ jobs:
         run: npm install
       - name: Python training syntax
         run: python -m compileall -q training
+      - name: Validate Colab notebook structure
+        run: python -c "import json; n=json.load(open('training/NeuralChess_Phase7_Training.ipynb', encoding='utf-8')); assert n['nbformat']==4 and len(n['cells'])>=8"
       - name: Typecheck
         run: npm run typecheck
       - name: Run chess rules tests
