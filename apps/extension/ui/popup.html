@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>NeuralChess</title>
+  </head>
+  <body>
+    <main class="popup">
+      <header class="brand">
+        <div class="brand-mark">N</div>
+        <div>
+          <p class="eyebrow">NEURAL CHESS PROJECT</p>
+          <h1>NeuralChess</h1>
+        </div>
+        <span class="version">0.2</span>
+      </header>
+
+      <section class="status-card">
+        <div class="status-line">
+          <span class="status-dot"></span>
+          <span id="engine-status">Engine not initialized</span>
+        </div>
+        <p>The browser extension shell is installed. The neural model will arrive in a later phase.</p>
+      </section>
+
+      <section class="controls" aria-label="Project controls">
+        <label class="control-row">
+          <span><strong>Engine</strong><small>Neural inference availability</small></span>
+          <input id="engine-toggle" type="checkbox" disabled />
+        </label>
+        <label class="control-row">
+          <span><strong>Autopilot</strong><small>AI turn execution</small></span>
+          <input id="autopilot-toggle" type="checkbox" disabled />
+        </label>
+        <label class="control-row">
+          <span><strong>Learning</strong><small>Local experience collection</small></span>
+          <input id="learning-toggle" type="checkbox" />
+        </label>
+      </section>
+
+      <button id="open-options" class="secondary-button" type="button">Extension settings</button>
+      <footer>Phase 1 · Browser extension foundation</footer>
+    </main>
+    <script type="module" src="/src/popup.ts"></script>
+  </body>
+</html>
