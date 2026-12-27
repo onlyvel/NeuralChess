@@ -20,6 +20,7 @@ A browser-based, neural-network chess project for Chrome and Firefox.
 - **Phase 4 — Browser inference runtime:** ONNX Runtime Web worker, WebGPU-first/WASM fallback, and bundled WASM runtime assets.
 - **Phase 5 — Standalone board:** interactive legal-move board, Bullet/Blitz/Rapid/Custom clocks, and game reset controls.
 - **Phase 6 — Neural decision orchestration:** legal policy ranking, uncertainty-aware time budgeting, and cancellable turns.
+- **Phase 7a — Training pipeline:** compact PyTorch residual-attention model, streaming PGN dataset, supervised policy/value training, and ONNX export scripts.
 
 Phases 3–4 do not yet include trained weights or a playable neural engine. The extension must not claim the engine is ready until a trained model is integrated and validated.
 
