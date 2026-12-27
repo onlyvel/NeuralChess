@@ -9,6 +9,7 @@ This project targets browser extension users on low-memory devices. Do not train
 ```bash
 python -m pip install -r training/requirements.txt
 python training/train.py --pgn /path/to/games.pgn --output artifacts/neuralchess.pt --epochs 3 --batch-size 8
+python training/evaluate.py --pgn /path/to/held-out-games.pgn --checkpoint artifacts/neuralchess.pt
 python training/export_onnx.py --checkpoint artifacts/neuralchess.pt --output models/neuralchess.onnx
 ```
 
