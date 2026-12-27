@@ -61,7 +61,9 @@ def main() -> None:
             raise RuntimeError("No completed PGN positions found. Check the PGN file.")
         checkpoint = {
             "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
             "model_config": {"channels": 48, "residual_blocks": 4},
+            "training_stage": "supervised-human-pgn",
             "epoch": epoch,
             "average_loss": total_loss / batches,
         }
