@@ -2,11 +2,27 @@
 
 NeuralChess uses a compact residual-attention policy/value network. Human PGN moves supervise the policy head; game outcomes supervise the value head. The self-play stage improves the policy from complete game outcomes. Chess legality comes only from python-chess / the deterministic rules core. There is no Stockfish, alpha-beta search, or handcrafted positional evaluation.
 
-## Recommended: run from a phone with Google Colab
+## Recommended: run from a phone with Kaggle Notebooks
 
-[Open the NeuralChess Phase 7 Training notebook](https://colab.research.google.com/github/onlyvel/NeuralChess/blob/main/training/NeuralChess_Phase7_Training.ipynb).
+[Open the NeuralChess Kaggle training notebook](https://www.kaggle.com/kernels/welcome?src=https://github.com/onlyvel/NeuralChess/blob/main/training/NeuralChess_Kaggle_Training.ipynb).
 
-The notebook is designed for a browser-based workflow: bounded data download, supervised training, self-play, evaluation, ONNX validation, and a downloadable candidate archive. Colab free GPU access is not guaranteed. If a session runs out of resources, reduce the configuration in the notebook and rerun.
+If the import link does not open directly, open Kaggle Notebooks, create a notebook, then choose **File → Import Notebook → Load from URL** and paste:
+`https://github.com/onlyvel/NeuralChess/blob/main/training/NeuralChess_Kaggle_Training.ipynb`
+
+In Kaggle notebook Settings:
+- Accelerator: GPU (a free Tesla P100 is commonly offered; availability and quota can vary).
+- Internet: On.
+- Run cells one by one from top to bottom. Do not use **Save & Run All** for the first interactive run; Kaggle runs that as a separate batch session.
+- Keep the notebook session open while training. Kaggle sessions have execution limits, and GPU access is quota-limited.
+- After completion, save a Notebook Version so the output files can be reused or downloaded.
+
+The Kaggle notebook starts with a smaller sample than the Colab notebook: 64 MB compressed Lichess data, 4,000 games maximum, one supervised epoch, and a short self-play smoke run. Increase settings only after the first run succeeds.
+
+## Alternative: Google Colab
+
+[Open the NeuralChess Colab training notebook](https://colab.research.google.com/github/onlyvel/NeuralChess/blob/main/training/NeuralChess_Phase7_Training.ipynb).
+
+Colab free GPU access and session duration are not guaranteed. Kaggle is the preferred alternative when Colab repeatedly disconnects.
 
 ## 1. Collect Lichess data (Phase 7a)
 
