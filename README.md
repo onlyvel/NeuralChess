@@ -8,11 +8,15 @@ The repository contains the extension shell, deterministic chess rules, neural m
 
 **Important:** training scripts are implemented, but a real trained checkpoint has not yet been produced and validated. NeuralChess is not yet a fully playable neural engine.
 
-## Training data and model
+## Train the model
 
-NeuralChess uses the official [Lichess Open Database](https://database.lichess.org/) standard rated games under CC0. The bounded downloader uses reservoir sampling, filters standard games, and removes player usernames from exported PGNs.
+A mobile-friendly Google Colab notebook is provided for the full Phase 7 workflow:
 
-See [training/README.md](training/README.md) for the complete Phase 7a–7c workflow and commands.
+[Open NeuralChess Phase 7 Training in Google Colab](https://colab.research.google.com/github/onlyvel/NeuralChess/blob/main/training/NeuralChess_Phase7_Training.ipynb)
+
+It downloads a bounded Lichess CC0 sample, runs supervised training, self-play, held-out evaluation, ONNX export, and creates a model candidate archive. Free GPU availability and runtime limits are controlled by Google and are not guaranteed.
+
+See [training/README.md](training/README.md) for details and manual commands.
 
 ## Build
 
