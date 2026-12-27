@@ -19,13 +19,26 @@ describe("model manifest validation", () => {
   });
 
   it("rejects a ready model without a checksum", () => {
-    expect(() => validateModelManifest({ ...manifest, sha256: null })).toThrow(/checksum/);
+    expect(() => validateModelManifest({ ...manifest, sha256: null })).toThrow(/SHA-256/);
   });
 
-  it("rejects incompatible input shapes", () => {
+  it("rejects malformed checksums", () => {
+    expect(() => validateModelManifest({ ...manifest, sha256: "not-a-hash" })).toThrow(/SHA-256/);
+  });
+
+  it("rejects unsafe model paths", () => {
+    expect(() => validateModelManifest({ ...manifest, modelUrl: "../outside.onnx" })).toThrow(/relative path/);
+    expect(() => validateModelManifest({ ...manifest, modelUrl: "https://example.com/model.onnx" })).toThrow(/relative path/);
+  });
+
+  it("rejects incompatible input and output shapes", () => {
     expect(() => validateModelManifest({
       ...manifest,
       input: { name: "input", shape: [1, 12, 8, 8] }
+    })).toThrow(/schema/);
+    expect(() => validateModelManifest({
+      ...manifest,
+      outputs: { ...manifest.outputs, policy: { name: "wrong", shape: [1, 20480] } }
     })).toThrow(/schema/);
   });
 });
