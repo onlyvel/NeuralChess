@@ -10,27 +10,22 @@
 - [x] Phase 7a: compact residual-attention model, Lichess CC0 reservoir-sampled PGN acquisition, filtering, sanitization, supervised policy/value training, and ONNX export code
 - [x] Phase 7b: neural-vs-neural self-play, terminal-outcome policy-gradient updates, legal-action-only sampling/loss, checkpoint continuation, and capped-game rejection
 - [x] Phase 7c: held-out PGN metrics and color-balanced neural-vs-random legal match sanity evaluation
-- [ ] Phase 7d: execute real dataset collection, supervised training, self-play, held-out evaluation, and produce a validated trained checkpoint
+- [x] Phase 7d prototype: real dataset acquisition, supervised training, short self-play run, held-out split, ONNX export, checksum, and CPU inference validation
+- [ ] Phase 7e: scale training data and self-play, compare checkpoints on a meaningful held-out set, and establish reproducible strength metrics
 - [x] Phase 8a: model manifest schema, manifest validation tests, opt-in IndexedDB experience storage, and held-out evaluation script
-- [ ] Phase 8b: trained model checksum/package, calibration, and low-memory device benchmarks
-- [ ] Phase 9: permitted website integrations and release packaging
+- [x] Phase 8b packaging: trained prototype checksum, browser package integrity checks, and Chrome/Firefox CI artifacts
+- [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
+- [ ] Phase 9: permitted website integrations, browser compatibility testing, and release packaging
 
-## Phase 7 completion criteria
+## Model validation boundary
 
-- [x] Reproducible Lichess CC0 acquisition with compressed-byte cap and reservoir sampling.
-- [x] Separate train/evaluation PGNs and metadata.
-- [x] Supervised policy/value training with legal-action masking.
-- [x] Self-play reinforcement learning with legal-action-only sampling and policy updates.
-- [x] Held-out metrics and a match smoke test against a random legal policy.
-- [ ] Actual dataset acquisition and training runs completed and their logs retained.
-- [ ] Model passes evaluation and ONNX export/runtime contract checks.
+The current checkpoint is a prototype trained from 500 sampled Lichess games and one short self-play run. It exported successfully to ONNX, passed ONNX validation, and completed CPU inference. A 20-game smoke match against a uniformly random legal-move opponent scored 0.65, with 10 games reaching the ply cap. This is not an Elo rating and is not proof of competitive strength.
 
-Phase 7a–7c code is implemented. Phase 7d remains open until compute has actually produced and validated model weights. CI success is not evidence of model strength or training completion.
+Do not describe the prototype as a strong or competitive chess engine. Phase 7e remains open until larger training runs and stronger held-out evaluations are completed. CI success validates software packaging, not playing strength.
 
-## Phase 3 exit criteria
+## Core constraints
 
-- Position tensor shape and channel semantics are documented and tested.
-- Black-to-move positions use a consistent canonical orientation.
-- Policy indices distinguish all promotion choices.
-- Legal-action masks come only from the deterministic rules core.
-- No untrained model is represented as a functioning chess engine.
+- No Stockfish, Stockfish NNUE, classical alpha-beta search, or handcrafted positional/material evaluation.
+- Deterministic chess rules are allowed for legal move generation and terminal-state detection.
+- Neural policy/value inference is responsible for move preference.
+- Browser integrations must not provide hidden assistance during competitive human-vs-human games.
