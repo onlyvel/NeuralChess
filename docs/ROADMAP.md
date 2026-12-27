@@ -3,10 +3,18 @@
 - [x] Phase 0: initialize repository and engineering conventions
 - [x] Phase 1: Chrome/Firefox Manifest V3 extension shell, popup, options, background messaging, local preference storage, and CI build
 - [x] Phase 2: deterministic chess rules/core, legal move generation, special moves, notation, terminal-state detection, and automated tests
-- [ ] Phase 3: neural model interface and input encoding
-- [ ] Phase 4: browser inference runtime and worker
-- [ ] Phase 5: standalone board and clock controls
-- [ ] Phase 6: human-like decision and adaptive time allocation
-- [ ] Phase 7: PyTorch training and self-play pipeline
-- [ ] Phase 8: model evaluation, versioning, and local learning
-- [ ] Phase 9: permitted website integrations
+- [x] Phase 3: neural model contract, 18-plane input encoding, canonical side-to-move orientation, policy action mapping, and legal-action mask
+- [ ] Phase 4: ONNX browser inference runtime, backend selection, and dedicated worker
+- [ ] Phase 5: standalone board, game controls, and clock controls
+- [ ] Phase 6: learned human-like decision behaviour and adaptive time allocation
+- [ ] Phase 7: PyTorch model implementation, datasets, self-play, training, and evaluation
+- [ ] Phase 8: model packaging, versioning, local learning, and performance validation
+- [ ] Phase 9: permitted website integrations and release packaging
+
+## Phase 3 exit criteria
+
+- Position tensor shape and channel semantics are documented and tested.
+- Black-to-move positions use a consistent canonical orientation.
+- Policy indices distinguish all promotion choices.
+- Legal-action masks come only from the deterministic rules core.
+- No untrained model is represented as a functioning chess engine.
