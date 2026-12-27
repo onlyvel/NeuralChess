@@ -6,7 +6,7 @@
 - [x] Phase 3: neural model contract, 18-plane input encoding, canonical side-to-move orientation, policy action mapping, and legal-action mask
 - [x] Phase 4: ONNX Runtime Web worker, WebGPU-first/WASM fallback, and packaged WASM assets
 - [x] Phase 5: standalone legal-move board, Bullet/Blitz/Rapid/Custom clocks, and game reset controls
-- [ ] Phase 6: learned human-like decision behaviour and adaptive time allocation
+- [x] Phase 6: legal neural policy ranking, uncertainty-aware clock budgeting, and cancellable turn orchestration
 - [ ] Phase 7: PyTorch model implementation, datasets, self-play, training, and evaluation
 - [ ] Phase 8: model packaging, versioning, local learning, and performance validation
 - [ ] Phase 9: permitted website integrations and release packaging
