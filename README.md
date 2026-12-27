@@ -14,17 +14,20 @@ A browser-based, neural-network chess project for Chrome and Firefox.
 
 ## Phase 1 status: browser extension shell
 
-The repository now builds separate Manifest V3 packages for Chrome and Firefox. It includes a popup, settings page, background runtime message, local preference storage, and a GitHub Actions verification workflow.
+Separate Manifest V3 packages are generated for Chrome and Firefox. The shell includes a popup, settings page, background runtime messaging, local preference storage, and a GitHub Actions verification workflow. The extension is not yet a playable chess engine.
 
-The engine and autopilot controls are intentionally unavailable until their runtime phases are implemented. The current extension is a shell, not a playable chess engine.
+## Phase 2 status: chess rules core
 
-## Build
+The deterministic rules layer now provides FEN, board queries, legal moves, move application, SAN/PGN history, undo, check/checkmate/stalemate, and draw detection. Castling, en passant, promotion, pins, and king safety are handled by the rules library. No position evaluation, move search, or move ranking is included.
+
+## Build and test
 
 Requirements: Node.js 20+ and npm.
 
 ```bash
 npm install
 npm run typecheck
+npm test
 npm run build:all
 ```
 
