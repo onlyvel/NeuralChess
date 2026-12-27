@@ -27,4 +27,4 @@ jobs:
         run: npm run build:all
       - name: Verify manifests
         run: |
-          node -e "const fs=require('fs'); for (const b of ['chrome','firefox']) { const m=JSON.parse(fs.readFileSync('dist/'+b+'/manifest.json','utf8')); if(m.manifest_version!==3) process.exit(1); }"
+          node -e "const fs=require('fs'); for (const b of ['chrome','firefox']) { const m=JSON.parse(fs.readFileSync('dist/'+b+'/manifest.json','utf8')); if(m.manifest_version!==3 || !fs.existsSync('dist/'+b+'/inference-worker.js') || !fs.existsSync('dist/'+b+'/assets/ort')) process.exit(1); }"
