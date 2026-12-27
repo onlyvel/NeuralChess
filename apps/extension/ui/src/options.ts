@@ -1,3 +1,5 @@
+import "./styles.css";
+
 declare const chrome: any;
 
 const learningToggle = document.querySelector<HTMLInputElement>("#learning-toggle");
