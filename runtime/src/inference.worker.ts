@@ -15,7 +15,7 @@ function respond(message: WorkerResponse, transfer: Transferable[] = []): void {
 }
 
 async function initialize(id: number, modelUrl: string): Promise<void> {
-  ort.env.wasm.wasmPaths = new URL("./assets/ort/", scope.location.href).toString();
+  ort.env.wasm.wasmPaths = new URL("./assets/", scope.location.href).toString();
   ort.env.wasm.numThreads = 1;
 
   try {
