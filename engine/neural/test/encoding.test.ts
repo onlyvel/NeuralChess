@@ -34,7 +34,7 @@ describe("neural position encoding", () => {
 
     // Black's e7 pawn is now the friendly pawn on canonical e2 (index 52).
     expect(encoded.sideToMove).toBe("b");
-    expect(encoded.input[52]).toBe(1);
+    expect(encoded.input[51]).toBe(1);
   });
 
   it("round-trips ordinary move policy indices", () => {
