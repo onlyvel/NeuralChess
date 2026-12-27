@@ -1,3 +1,5 @@
+import "./styles.css";
+
 declare const chrome: any;
 
 const engineStatus = document.querySelector<HTMLElement>("#engine-status");
