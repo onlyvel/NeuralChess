@@ -1,6 +1,6 @@
-# Browser Extension
+# Firefox Extension
 
-Phase 1 provides the cross-browser extension shell.
+The extension currently builds for Firefox only.
 
 ## Structure
 
@@ -10,12 +10,11 @@ Phase 1 provides the cross-browser extension shell.
 - `ui/src/popup.ts`: popup state and settings actions.
 - `ui/src/options.ts`: settings-page state.
 - `ui/src/styles.css`: shared styling.
-- `vite.config.mjs`: shared build inputs.
-- `scripts/build.mjs`: emits browser-specific Manifest V3 packages.
+- `vite.config.mjs`: build inputs.
+- `scripts/build.mjs`: emits the Firefox Manifest V3 package.
 
-## Build targets
+## Build and release
 
-- Chrome: MV3 service worker background.
-- Firefox: MV3 background scripts and Gecko extension ID.
+Run `npm run build` to generate `dist/firefox`. Successful CI runs on `main` publish the packaged extension ZIP to the rolling [GitHub Release](https://github.com/onlyvel/NeuralChess/releases).
 
 The current shell does not inject scripts into chess websites. Website integrations will be implemented separately with explicit site support and fair-play restrictions.
