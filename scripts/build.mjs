@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build } from "vite";
 
@@ -16,7 +16,7 @@ await build({ configFile: resolve(root, "apps/extension/vite.config.mjs") });
 const common = {
   manifest_version: 3,
   name: "NeuralChess",
-  version: "0.4.0",
+  version: "0.5.0",
   description: "A neural-only chess AI browser extension.",
   permissions: ["storage"],
   action: { default_popup: "popup.html" },
@@ -27,6 +27,13 @@ for (const target of targets) {
   const outputDir = resolve(root, "dist", target);
   mkdirSync(outputDir, { recursive: true });
   cpSync(tempDir, outputDir, { recursive: true });
+
+  const ortDist = resolve(root, "node_modules/onnxruntime-web/dist");
+  const ortAssets = resolve(outputDir, "assets/ort");
+  mkdirSync(ortAssets, { recursive: true });
+  for (const file of readdirSync(ortDist).filter((name) => name.endsWith(".wasm"))) {
+    cpSync(resolve(ortDist, file), resolve(ortAssets, file));
+  }
 
   const manifest = target === "chrome"
     ? {
