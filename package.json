@@ -1,13 +1,22 @@
 {
   "name": "neuralchess",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Neural-only human-like chess AI browser extension",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "dev": "vite --config apps/extension/vite.config.mjs --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck"
+    "build": "npm run build:all",
+    "build:all": "node scripts/build.mjs all",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "check": "npm run typecheck && npm run build:all"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
   }
 }
