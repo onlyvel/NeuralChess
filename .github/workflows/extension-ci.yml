@@ -3,7 +3,6 @@ name: Extension CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -61,11 +60,14 @@ jobs:
           }
           NODE
       - name: Package Firefox extension for release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main'
         run: cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
       - name: Publish Firefox release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: NeuralChess-Firefox.zip
-          generate_release_notes: true
+          tag_name: firefox-latest
+          name: NeuralChess Firefox (latest)
+          body: Automated Firefox extension build. This release is updated from the latest successful main build.
+          make_latest: true
