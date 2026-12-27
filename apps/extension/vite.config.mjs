@@ -17,7 +17,7 @@ export default defineConfig({
         popup: resolve(root, "popup.html"),
         options: resolve(root, "options.html"),
         background: resolve(extensionDir, "src/background.ts"),
-        inferenceWorker: resolve(extensionDir, "../../runtime/src/inference.worker.ts")
+        "inference-worker": resolve(extensionDir, "../../runtime/src/inference.worker.ts")
       },
       output: {
         entryFileNames: "[name].js",
