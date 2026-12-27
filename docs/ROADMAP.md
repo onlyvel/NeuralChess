@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Phase 0: initialize repository and engineering conventions
-- [x] Phase 1: Chrome/Firefox Manifest V3 extension shell, popup, options, background messaging, local preference storage, and CI build
+- [x] Phase 1: Firefox Manifest V3 extension shell, popup, options, background messaging, local preference storage, and CI build
 - [x] Phase 2: deterministic chess rules/core, legal move generation, special moves, notation, terminal-state detection, and automated tests
 - [x] Phase 3: neural model contract, 18-plane input encoding, canonical side-to-move orientation, policy action mapping, and legal-action mask
 - [x] Phase 4: ONNX Runtime Web worker, WebGPU-first/WASM fallback, and packaged WASM assets
@@ -13,9 +13,9 @@
 - [x] Phase 7d prototype: real dataset acquisition, supervised training, short self-play run, held-out split, ONNX export, checksum, and CPU inference validation
 - [ ] Phase 7e: scale training data and self-play, compare checkpoints on a meaningful held-out set, and establish reproducible strength metrics
 - [x] Phase 8a: model manifest schema, manifest validation tests, opt-in IndexedDB experience storage, and held-out evaluation script
-- [x] Phase 8b packaging: trained prototype checksum, browser package integrity checks, and Chrome/Firefox CI artifacts
+- [x] Phase 8b packaging: trained prototype checksum, Firefox package integrity checks, and automated rolling GitHub Release workflow
 - [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
-- [ ] Phase 9: permitted website integrations, browser compatibility testing, and release packaging
+- [ ] Phase 9: permitted website integrations, browser compatibility testing, Mozilla signing, and public add-on release
 
 ## Model validation boundary
 
