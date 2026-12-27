@@ -25,10 +25,37 @@ jobs:
         run: python -c "import json; n=json.load(open('training/NeuralChess_Phase7_Training.ipynb', encoding='utf-8')); assert n['nbformat']==4 and len(n['cells'])>=8"
       - name: Typecheck
         run: npm run typecheck
-      - name: Run chess rules tests
+      - name: Run chess and runtime tests
         run: npm test
       - name: Build Chrome and Firefox
         run: npm run build:all
-      - name: Verify manifests
+      - name: Verify extension packages and model integrity
         run: |
-          node -e "const fs=require('fs'); for (const b of ['chrome','firefox']) { const m=JSON.parse(fs.readFileSync('dist/'+b+'/manifest.json','utf8')); if(m.manifest_version!==3 || !fs.existsSync('dist/'+b+'/board.html') || !fs.existsSync('dist/'+b+'/inference-worker.js') || !fs.readdirSync('dist/'+b+'/assets').some(f=>f.endsWith('.wasm'))) process.exit(1); }"
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFileSync, readdirSync, statSync } from 'node:fs';
+          import { join } from 'node:path';
+          const expected = JSON.parse(readFileSync('models/manifest.json', 'utf8'));
+          if (expected.status !== 'ready' || !/^[a-f0-9]{64}$/i.test(expected.sha256)) {
+            throw new Error('Source model manifest is not release-ready.');
+          }
+          for (const browser of ['chrome', 'firefox']) {
+            const root = join('dist', browser);
+            const extension = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
+            if (extension.manifest_version !== 3) throw new Error(browser + ': invalid extension manifest.');
+            for (const file of ['board.html', 'inference-worker.js', 'models/manifest.json', 'models/neuralchess_phase3b.onnx']) {
+              if (!statSync(join(root, file)).isFile()) throw new Error(browser + ': missing ' + file);
+            }
+            const packagedManifest = JSON.parse(readFileSync(join(root, 'models/manifest.json'), 'utf8'));
+            if (packagedManifest.modelVersion !== expected.modelVersion) throw new Error(browser + ': model version mismatch.');
+            const model = readFileSync(join(root, packagedManifest.modelUrl));
+            const checksum = createHash('sha256').update(model).digest('hex');
+            if (checksum !== packagedManifest.sha256) throw new Error(browser + ': model checksum mismatch.');
+            const wasm = readdirSync(join(root, 'assets')).filter((name) => name.startsWith('ort-wasm') && name.endsWith('.wasm'));
+            if (wasm.length === 0) throw new Error(browser + ': ONNX Runtime WASM assets missing.');
+            if (!extension.content_security_policy?.extension_pages?.includes('wasm-unsafe-eval')) {
+              throw new Error(browser + ': WebAssembly CSP permission missing.');
+            }
+            console.log(browser + ': package, model checksum, WASM and CSP verified.');
+          }
+          NODE
