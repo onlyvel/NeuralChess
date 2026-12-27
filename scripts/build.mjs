@@ -10,10 +10,10 @@ const ortDist = resolve(root, "node_modules/onnxruntime-web/dist");
 const wasmAssets = readdirSync(ortDist).filter((name) =>
   name.startsWith("ort-wasm") && (name.endsWith(".wasm") || name.endsWith(".mjs"))
 );
-const targets = process.argv[2] === "all" ? ["chrome", "firefox"] : [process.argv[2]];
+const targets = ["firefox"];
 
-if (targets.some((target) => !["chrome", "firefox"].includes(target))) {
-  throw new Error("Usage: node scripts/build.mjs <chrome|firefox|all>");
+if (process.argv[2] && !["firefox", "all"].includes(process.argv[2])) {
+  throw new Error("NeuralChess currently builds Firefox only.");
 }
 if (!wasmAssets.some((name) => name.endsWith(".wasm"))) {
   throw new Error("ONNX Runtime WebAssembly assets were not found in node_modules.");
@@ -49,22 +49,16 @@ for (const target of targets) {
     cpSync(resolve(ortDist, asset), resolve(assetsDir, asset));
   }
 
-  const manifest = target === "chrome"
-    ? {
-        ...common,
-        background: { service_worker: "background.js" },
-        minimum_chrome_version: "110"
+  const manifest = {
+    ...common,
+    background: { scripts: ["background.js"] },
+    browser_specific_settings: {
+      gecko: {
+        id: "neuralchess@onlyvel.local",
+        strict_min_version: "128.0"
       }
-    : {
-        ...common,
-        background: { scripts: ["background.js"] },
-        browser_specific_settings: {
-          gecko: {
-            id: "neuralchess@onlyvel.local",
-            strict_min_version: "128.0"
-          }
-        }
-      };
+    }
+  };
 
   writeFileSync(
     resolve(outputDir, "manifest.json"),
