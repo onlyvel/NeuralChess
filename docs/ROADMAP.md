@@ -9,7 +9,8 @@
 - [x] Phase 6: legal neural policy ranking, uncertainty-aware clock budgeting, and cancellable turn orchestration
 - [x] Phase 7a: compact PyTorch residual-attention model, streaming PGN dataset, supervised policy/value training, and ONNX export
 - [ ] Phase 7b: self-play reinforcement learning and strength evaluation
-- [ ] Phase 8: model packaging, versioning, local learning, and performance validation
+- [x] Phase 8a: model manifest schema, manifest validation tests, opt-in IndexedDB experience storage, and held-out evaluation script
+- [ ] Phase 8b: trained model checksum/package, calibration, and low-memory device benchmarks
 - [ ] Phase 9: permitted website integrations and release packaging
 
 ## Phase 3 exit criteria
