@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>NeuralChess Settings</title>
+  </head>
+  <body>
+    <main class="settings-page">
+      <header class="page-header">
+        <p class="eyebrow">NEURAL CHESS PROJECT</p>
+        <h1>Extension settings</h1>
+        <p>Configure the extension shell. Chess engine controls will become available after the neural runtime is implemented.</p>
+      </header>
+
+      <section class="settings-card">
+        <h2>Learning preferences</h2>
+        <label class="control-row">
+          <span><strong>Allow local learning</strong><small>Save opt-in experience metadata in this browser.</small></span>
+          <input id="learning-toggle" type="checkbox" />
+        </label>
+      </section>
+
+      <section class="settings-card">
+        <h2>Runtime</h2>
+        <div class="info-row"><span>Neural model</span><strong>Not installed</strong></div>
+        <div class="info-row"><span>Inference provider</span><strong>Planned: ONNX Runtime Web</strong></div>
+        <div class="info-row"><span>Acceleration</span><strong>Planned: WebGPU / WASM</strong></div>
+      </section>
+
+      <p id="save-status" class="save-status" role="status">Settings are stored locally in this browser.</p>
+    </main>
+    <script type="module" src="/src/options.ts"></script>
+  </body>
+</html>
