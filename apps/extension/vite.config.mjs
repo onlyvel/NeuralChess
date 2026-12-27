@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: resolve(root, "popup.html"),
+        board: resolve(root, "board.html"),
         options: resolve(root, "options.html"),
         background: resolve(extensionDir, "src/background.ts"),
         "inference-worker": resolve(extensionDir, "../../runtime/src/inference.worker.ts")
