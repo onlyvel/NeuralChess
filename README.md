@@ -10,13 +10,20 @@ The repository contains the extension shell, deterministic chess rules, neural m
 
 ## Train the model
 
-A mobile-friendly Google Colab notebook is provided for the full Phase 7 workflow:
+A Kaggle notebook is provided for the GPU training workflow:
+
+[Open NeuralChess Phase 7 Training in Kaggle](https://www.kaggle.com/kernels/welcome?src=https://github.com/onlyvel/NeuralChess/blob/main/training/NeuralChess_Kaggle_Training.ipynb)
+
+If needed, import the notebook in Kaggle using **File → Import Notebook → Load from URL** and this source:
+`https://github.com/onlyvel/NeuralChess/blob/main/training/NeuralChess_Kaggle_Training.ipynb`
+
+A Google Colab alternative is also available:
 
 [Open NeuralChess Phase 7 Training in Google Colab](https://colab.research.google.com/github/onlyvel/NeuralChess/blob/main/training/NeuralChess_Phase7_Training.ipynb)
 
-It downloads a bounded Lichess CC0 sample, runs supervised training, self-play, held-out evaluation, ONNX export, and creates a model candidate archive. Free GPU availability and runtime limits are controlled by Google and are not guaranteed.
+The notebooks download a bounded Lichess CC0 sample, run supervised training, self-play, held-out evaluation, ONNX export, and create a model candidate archive. GPU availability, quotas, and session limits are controlled by the providers and are not guaranteed.
 
-See [training/README.md](training/README.md) for details and manual commands.
+See [training/README.md](training/README.md) for setup and manual commands.
 
 ## Build
 
