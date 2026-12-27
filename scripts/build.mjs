@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build } from "vite";
 
@@ -27,13 +27,6 @@ for (const target of targets) {
   const outputDir = resolve(root, "dist", target);
   mkdirSync(outputDir, { recursive: true });
   cpSync(tempDir, outputDir, { recursive: true });
-
-  const ortDist = resolve(root, "node_modules/onnxruntime-web/dist");
-  const ortAssets = resolve(outputDir, "assets/ort");
-  mkdirSync(ortAssets, { recursive: true });
-  for (const file of readdirSync(ortDist).filter((name) => name.endsWith(".wasm"))) {
-    cpSync(resolve(ortDist, file), resolve(ortAssets, file));
-  }
 
   const manifest = target === "chrome"
     ? {
