@@ -4,7 +4,7 @@
 - [x] Phase 1: Chrome/Firefox Manifest V3 extension shell, popup, options, background messaging, local preference storage, and CI build
 - [x] Phase 2: deterministic chess rules/core, legal move generation, special moves, notation, terminal-state detection, and automated tests
 - [x] Phase 3: neural model contract, 18-plane input encoding, canonical side-to-move orientation, policy action mapping, and legal-action mask
-- [ ] Phase 4: ONNX browser inference runtime, backend selection, and dedicated worker
+- [x] Phase 4: ONNX Runtime Web worker, WebGPU-first/WASM fallback, and packaged WASM assets
 - [ ] Phase 5: standalone board, game controls, and clock controls
 - [ ] Phase 6: learned human-like decision behaviour and adaptive time allocation
 - [ ] Phase 7: PyTorch model implementation, datasets, self-play, training, and evaluation
