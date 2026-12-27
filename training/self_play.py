@@ -33,7 +33,7 @@ def load_model(checkpoint_path: str, device: torch.device) -> tuple[NeuralChessN
 
 
 def collect_game(model: NeuralChessNet, device: torch.device, temperature: float,
-                 max_plies: int, rng: random.Random) -> tuple[list[tuple[np.ndarray, int]], float] | None:
+                 max_plies: int, rng: random.Random) -> tuple[list[tuple[np.ndarray, int, list[int]]], float] | None:
     board = chess.Board()
     trajectory: list[tuple[np.ndarray, int]] = []
     model.eval()
@@ -50,7 +50,7 @@ def collect_game(model: NeuralChessNet, device: torch.device, temperature: float
             probabilities = torch.softmax(legal_logits, dim=0)
             selected = int(torch.multinomial(probabilities, 1).item())
         move = legal_moves[selected]
-        trajectory.append((features, indices[selected]))
+        trajectory.append((features, indices[selected], indices))
         board.push(move)
 
     # A hard ply cap is a safety bound, not a genuine game result. Do not train
