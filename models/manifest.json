@@ -1,0 +1,20 @@
+{
+  "modelVersion": "0.0.0-untrained",
+  "status": "not-trained",
+  "modelUrl": null,
+  "sha256": null,
+  "input": {
+    "name": "input",
+    "shape": [1, 18, 8, 8]
+  },
+  "outputs": {
+    "policy": {
+      "name": "policy_logits",
+      "shape": [1, 20480]
+    },
+    "value": {
+      "name": "value",
+      "shape": [1, 1]
+    }
+  }
+}
