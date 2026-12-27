@@ -11,9 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "npm run build:all",
-    "build:all": "node scripts/build.mjs all",
-    "build:chrome": "node scripts/build.mjs chrome",
+    "build": "npm run build:firefox",
+    "build:all": "node scripts/build.mjs firefox",
     "build:firefox": "node scripts/build.mjs firefox",
     "check": "npm run typecheck && npm run test && npm run build:all"
   },
