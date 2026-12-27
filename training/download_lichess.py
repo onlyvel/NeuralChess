@@ -94,18 +94,23 @@ def download(args: argparse.Namespace) -> dict:
     text_stream = io.TextIOWrapper(decompressor, encoding="utf-8", errors="replace", newline="")
     try:
         with train_path.open("w", encoding="utf-8") as train_file, eval_path.open("w", encoding="utf-8") as eval_file:
-            while counts["eligible"] < args.max_games:
-                game = chess.pgn.read_game(text_stream)
-                if game is None: break
-                counts["seen"] += 1
-                if not game_is_eligible(game, allowed, args.min_elo): continue
-                category = classify_time_control(game.headers.get("TimeControl", ""))
-                counts[category] += 1
-                key = "|".join((game.headers.get("Site", ""), game.headers.get("Date", ""), str(counts["seen"]), game.headers.get("Result", "")))
-                destination = eval_file if stable_split(key, args.eval_percent) == "eval" else train_file
-                destination.write(sanitized_pgn(game))
-                counts["eval" if destination is eval_file else "train"] += 1
-                counts["eligible"] += 1
+            try:
+                while counts["eligible"] < args.max_games:
+                    game = chess.pgn.read_game(text_stream)
+                    if game is None: break
+                    counts["seen"] += 1
+                    if not game_is_eligible(game, allowed, args.min_elo): continue
+                    category = classify_time_control(game.headers.get("TimeControl", ""))
+                    counts[category] += 1
+                    key = "|".join((game.headers.get("Site", ""), game.headers.get("Date", ""), str(counts["seen"]), game.headers.get("Result", "")))
+                    destination = eval_file if stable_split(key, args.eval_percent) == "eval" else train_file
+                    destination.write(sanitized_pgn(game))
+                    counts["eval" if destination is eval_file else "train"] += 1
+                    counts["eligible"] += 1
+            except zstandard.ZstdError:
+                # A byte-limited download may end mid-frame. Keep only complete PGNs parsed so far.
+                if limited.remaining > 0 or counts["eligible"] == 0:
+                    raise
     finally:
         text_stream.close()
         response.close()
