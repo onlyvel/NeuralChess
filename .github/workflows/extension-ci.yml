@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  push:
+    tags: ['v*']
 
 jobs:
   verify:
@@ -27,8 +29,8 @@ jobs:
         run: npm run typecheck
       - name: Run chess and runtime tests
         run: npm test
-      - name: Build Chrome and Firefox
-        run: npm run build:all
+      - name: Build Firefox extension
+        run: npm run build:firefox
       - name: Verify extension packages and model integrity
         run: |
           node --input-type=module <<'NODE'
@@ -39,7 +41,7 @@ jobs:
           if (expected.status !== 'ready' || !/^[a-f0-9]{64}$/i.test(expected.sha256)) {
             throw new Error('Source model manifest is not release-ready.');
           }
-          for (const browser of ['chrome', 'firefox']) {
+          for (const browser of ['firefox']) {
             const root = join('dist', browser);
             const extension = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
             if (extension.manifest_version !== 3) throw new Error(browser + ': invalid extension manifest.');
@@ -59,16 +61,12 @@ jobs:
             console.log(browser + ': package, model checksum, WASM and CSP verified.');
           }
           NODE
-      - name: Package browser extensions
-        run: |
-          cd dist/chrome && zip -qr ../../NeuralChess-Chrome.zip .
-          cd ../../dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
-      - name: Upload browser extension packages
-        uses: actions/upload-artifact@v4
+      - name: Package Firefox extension for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
+      - name: Publish Firefox release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
         with:
-          name: NeuralChess-Phase8-Extensions
-          path: |
-            NeuralChess-Chrome.zip
-            NeuralChess-Firefox.zip
-          if-no-files-found: error
-          retention-days: 14
+          files: NeuralChess-Firefox.zip
+          generate_release_notes: true
