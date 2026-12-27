@@ -39,6 +39,7 @@ let modelManifest: NeuralModelManifest | null = null;
 let engineEnabled = false;
 let aiThinking = false;
 let aiError: string | null = null;
+let gameEpoch = 0;
 
 function extensionUrl(path: string): string {
   const globals = globalThis as ExtensionGlobals;
@@ -142,13 +143,14 @@ function renderBoard() {
 }
 async function runNeuralTurn() {
   if (!engineEnabled || !inference || aiThinking || finished || core.turn !== "b") return;
+  const turnEpoch = gameEpoch;
   aiThinking = true;
   aiError = null;
   selected = null;
   renderBoard();
   try {
     const decision = await decideNeuralMove(core, inference);
-    if (finished || !engineEnabled || core.turn !== "b") return;
+    if (turnEpoch !== gameEpoch || finished || !engineEnabled || core.turn !== "b") return;
     core.play({
       from: decision.move.from,
       to: decision.move.to,
@@ -157,11 +159,15 @@ async function runNeuralTurn() {
     blackMs += incrementSeconds * 1000;
     lastTick = Date.now();
   } catch (error) {
-    aiError = error instanceof Error ? error.message : "Neural inference failed.";
-    engineEnabled = false;
+    if (turnEpoch === gameEpoch) {
+      aiError = error instanceof Error ? error.message : "Neural inference failed.";
+      engineEnabled = false;
+    }
   } finally {
-    aiThinking = false;
-    renderBoard();
+    if (turnEpoch === gameEpoch) {
+      aiThinking = false;
+      renderBoard();
+    }
   }
 }
 function handleSquare(square: ChessSquare, piece: PieceAtSquare | null) {
@@ -190,6 +196,7 @@ function handleSquare(square: ChessSquare, piece: PieceAtSquare | null) {
   renderBoard();
 }
 function resetGame() {
+  gameEpoch += 1;
   core = new ChessCore();
   selected = null;
   started = false;
