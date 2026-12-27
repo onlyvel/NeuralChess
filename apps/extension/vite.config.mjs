@@ -1,20 +1,22 @@
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-const root = resolve(import.meta.dirname, "ui");
+const extensionDir = dirname(fileURLToPath(import.meta.url));
+const root = resolve(extensionDir, "ui");
 
 export default defineConfig({
   root,
   publicDir: false,
   build: {
-    outDir: resolve(import.meta.dirname, "../../dist/.build"),
+    outDir: resolve(extensionDir, "../../dist/.build"),
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {
       input: {
         popup: resolve(root, "popup.html"),
         options: resolve(root, "options.html"),
-        background: resolve(import.meta.dirname, "src/background.ts")
+        background: resolve(extensionDir, "src/background.ts")
       },
       output: {
         entryFileNames: "[name].js",
