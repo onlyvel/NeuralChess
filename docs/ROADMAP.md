@@ -7,7 +7,8 @@
 - [x] Phase 4: ONNX Runtime Web worker, WebGPU-first/WASM fallback, and packaged WASM assets
 - [x] Phase 5: standalone legal-move board, Bullet/Blitz/Rapid/Custom clocks, and game reset controls
 - [x] Phase 6: legal neural policy ranking, uncertainty-aware clock budgeting, and cancellable turn orchestration
-- [ ] Phase 7: PyTorch model implementation, datasets, self-play, training, and evaluation
+- [x] Phase 7a: compact PyTorch residual-attention model, streaming PGN dataset, supervised policy/value training, and ONNX export
+- [ ] Phase 7b: self-play reinforcement learning and strength evaluation
 - [ ] Phase 8: model packaging, versioning, local learning, and performance validation
 - [ ] Phase 9: permitted website integrations and release packaging
 
