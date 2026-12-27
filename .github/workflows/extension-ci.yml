@@ -1,0 +1,29 @@
+name: Extension CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build Chrome and Firefox
+        run: npm run build:all
+      - name: Verify manifests
+        run: |
+          node -e "const fs=require('fs'); for (const b of ['chrome','firefox']) { const m=JSON.parse(fs.readFileSync('dist/'+b+'/manifest.json','utf8')); if(m.manifest_version!==3) process.exit(1); }"
