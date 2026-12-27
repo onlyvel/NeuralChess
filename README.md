@@ -12,13 +12,13 @@ A browser-based, neural-network chess project for Chrome and Firefox.
 - Dynamic thinking-time allocation based on the game clock, position uncertainty, and learned behaviour.
 - Local experience storage and optional offline/cloud training workflows.
 
-## Phase 1 status: browser extension shell
+## Implemented phases
 
-Separate Manifest V3 packages are generated for Chrome and Firefox. The shell includes a popup, settings page, background runtime messaging, local preference storage, and a GitHub Actions verification workflow. The extension is not yet a playable chess engine.
+- **Phase 1 — Extension shell:** separate Chrome and Firefox Manifest V3 packages, popup, options, background messaging, and local preference storage.
+- **Phase 2 — Chess rules core:** deterministic legal move generation, special moves, FEN/PGN, undo, terminal states, and automated tests. No position evaluation or search.
+- **Phase 3 — Neural contract and encoding:** 18-plane position tensors, side-to-move canonical orientation, 20,480-action policy mapping, promotion slots, and rules-derived legal masks.
 
-## Phase 2 status: chess rules core
-
-The deterministic rules layer now provides FEN, board queries, legal moves, move application, SAN/PGN history, undo, check/checkmate/stalemate, and draw detection. Castling, en passant, promotion, pins, and king safety are handled by the rules library. No position evaluation, move search, or move ranking is included.
+Phase 3 does not yet include trained weights or a playable neural engine. The extension must not claim the engine is ready until a trained model is integrated and validated.
 
 ## Build and test
 
@@ -32,7 +32,6 @@ npm run build:all
 ```
 
 Build output:
-
 - Chrome: `dist/chrome/`
 - Firefox: `dist/firefox/`
 
@@ -44,7 +43,7 @@ Load `dist/chrome` as an unpacked extension from `chrome://extensions` with Deve
 | --- | --- |
 | `apps/extension` | Chrome and Firefox WebExtensions |
 | `engine/core` | Chess rules and legal move validation only |
-| `engine/neural` | Neural model interfaces and inference |
+| `engine/neural` | Neural model contracts and position/action encoding |
 | `engine/human-model` | Learned human-like attention and decision behaviour |
 | `engine/autopilot` | AI turn orchestration and time management |
 | `training` | PyTorch datasets, self-play, training, and evaluation |
@@ -54,7 +53,7 @@ Load `dist/chrome` as an unpacked extension from `chrome://extensions` with Deve
 
 ## Neural approach
 
-The planned model is a compact ResNet + attention/Transformer encoder with Policy and Value heads. Reinforcement learning and self-play will improve the model over time. The chess core is responsible for rules and legal moves; it must not contain a handcrafted positional evaluator or classical alpha-beta search.
+The intended model is a compact residual convolutional network with an attention/context block and policy/value heads. Reinforcement learning and self-play will improve the model over time. The chess core is responsible for rules and legal moves; it must not contain a handcrafted positional evaluator or classical alpha-beta search.
 
 ## Fair-play boundary
 
