@@ -1,0 +1,48 @@
+{
+  "modelVersion": "0.3.0-phase3b",
+  "status": "candidate",
+  "artifact": "neuralchess_phase3b.onnx",
+  "sha256": "f783dfd26d149c77d17a3b5ee3c21045bb8e92b195807be3b4767daf2162c31b",
+  "sizeBytes": 973393,
+  "graph": {
+    "input": {
+      "name": "input",
+      "shape": [
+        "batch",
+        18,
+        8,
+        8
+      ]
+    },
+    "outputs": {
+      "policy": {
+        "name": "policy_logits",
+        "shape": [
+          "batch",
+          20480
+        ]
+      },
+      "value": {
+        "name": "value",
+        "shape": [
+          "batch",
+          1
+        ]
+      }
+    }
+  },
+  "training": {
+    "supervisedGames": 500,
+    "selfPlayGames": 20,
+    "note": "Initial prototype candidate; not a final-strength model."
+  },
+  "validation": {
+    "onnxChecker": "passed",
+    "cpuInference": "passed",
+    "evaluation": "20 games vs uniformly random legal-move opponent; 6 wins, 14 draws, 0 losses; 10 games capped. Smoke test only, not an Elo estimate."
+  },
+  "deployment": {
+    "ready": false,
+    "reason": "ONNX artifact has not yet been committed to the repository; runtime manifest remains not-trained."
+  }
+}
