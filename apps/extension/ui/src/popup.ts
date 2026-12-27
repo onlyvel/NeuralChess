@@ -7,6 +7,7 @@ const engineToggle = document.querySelector<HTMLInputElement>("#engine-toggle");
 const autopilotToggle = document.querySelector<HTMLInputElement>("#autopilot-toggle");
 const learningToggle = document.querySelector<HTMLInputElement>("#learning-toggle");
 const openOptions = document.querySelector<HTMLButtonElement>("#open-options");
+const openBoard = document.querySelector<HTMLButtonElement>("#open-board");
 
 chrome.runtime.sendMessage({ type: "GET_STATUS" }, (status: {
   ready: boolean;
@@ -25,6 +26,10 @@ chrome.runtime.sendMessage({ type: "GET_STATUS" }, (status: {
 
 learningToggle?.addEventListener("change", () => {
   chrome.storage.local.set({ learningEnabled: learningToggle.checked });
+});
+
+openBoard?.addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("board.html") });
 });
 
 openOptions?.addEventListener("click", () => {
