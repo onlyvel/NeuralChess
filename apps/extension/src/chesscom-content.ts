@@ -301,7 +301,7 @@ async function loadModel(): Promise<void> {
     const checksum = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("Neural model checksum verification failed.");
     if (panelStatus) panelStatus.textContent = "Initializing neural runtime…";
-    inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion, new Uint8Array(bytes));
+    inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion, bytes);
     if (panelStatus) panelStatus.textContent = activeBoard
       ? "Neural model ready · " + inference.backend.toUpperCase()
       : "Neural model ready. Open a Chess.com analysis board.";
