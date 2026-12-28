@@ -17,7 +17,7 @@
 - [x] Phase 8c UI foundation: live board threat overview for checked king, attacked friendly pieces, and attacked enemy pieces (attack-map based; not a tactical search)\n- [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
 - [x] Phase 8d foundation: selectable human personality priors, legal top-p policy sampling, and separation of deterministic analysis ranking from optional play-mode sampling
 - [ ] Phase 8e: fit personality profiles from larger human PGN corpora and train/calibrate a dedicated neural move-quality model for inaccuracy, mistake, and blunder prediction
-- [ ] Phase 9: permitted website integrations, browser compatibility testing, Mozilla signing, and public add-on release
+- [ ] Phase 9: complete Chess.com analysis/review integration, Firefox Android compatibility testing, Mozilla signing, and public add-on release
 
 ## Model validation boundary
 
@@ -36,3 +36,12 @@ Do not describe the prototype as a strong or competitive chess engine. Phase 7e 
 ## Human-like behavior
 
 See [Human behavior architecture](HUMAN_BEHAVIOR.md). The first personality profiles are explicit priors, while the supervised policy already learns from moves played in human PGNs. A dedicated, calibrated blunder classifier is still future work; policy probability alone is not a reliable blunder label.
+
+
+## Chess.com integration status
+
+The current integration is scoped to Chess.com analysis/review routes (`/analysis*`) and is not injected into live competitive play pages. It provides a visible NeuralChess launcher, explicit on-demand neural analysis, a best-move arrow, policy probability, value output, and a basic attack-map summary.
+
+The board parser has unit tests for piece-class parsing and FEN snapshot reconstruction. If the site does not expose full FEN, the snapshot fallback cannot recover castling rights, en-passant state, or move counters; analysis must disclose this limitation. Turn detection must be confirmed from a full FEN or the active clock indicator rather than guessed.
+
+Remaining release gates include real Firefox Android testing on current Chess.com markup, verification of full-FEN/turn extraction on analysis pages, model-load and inference profiling on low-memory devices, Mozilla signing, and a signed XPI installation test.
