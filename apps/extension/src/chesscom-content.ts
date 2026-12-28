@@ -273,7 +273,7 @@ async function analyzeCurrentPosition(): Promise<void> {
     if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Could not analyze this position.";
   } finally {
     analyzing = false;
-    if (analyzeButton) analyzeButton.disabled = false;
+    if (analyzeButton) analyzeButton.disabled = !inference || !activeBoard;
   }
 }
 
@@ -293,9 +293,9 @@ async function loadModel(): Promise<void> {
     const checksum = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("Neural model checksum verification failed.");
     inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion);
-    if (panelStatus) panelStatus.textContent = activeBoard ? "Neural model ready · " + inference.backend.toUpperCase() : "Neural model ready. Open a Chess.com analysis board.";
+    if (panelStatus) panelStatus.textContent = activeBoard ? "Neural model ready · " + inference.backend.toUpperCase() : "Neural model ready. Open a Chess.com analysis board.";\n    if (analyzeButton) analyzeButton.disabled = !activeBoard;
   } catch (error) {
-    if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";
+    if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";\n    if (analyzeButton) analyzeButton.disabled = true;
   }
 }
 
