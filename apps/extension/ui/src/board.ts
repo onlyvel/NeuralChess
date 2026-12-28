@@ -351,7 +351,7 @@ async function loadNeuralModel() {
     const checksum = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("ONNX model checksum does not match its manifest.");
     const workerUrl = extensionUrl("inference-worker.js");
-    inference = await NeuralInferenceClient.load(workerUrl, modelUrl, modelManifest.modelVersion, new Uint8Array(modelBytes));
+    inference = await NeuralInferenceClient.load(workerUrl, modelUrl, modelManifest.modelVersion, modelBytes);
   } catch (error) {
     aiError = error instanceof Error ? error.message : "Unable to initialize neural inference.";
   }
