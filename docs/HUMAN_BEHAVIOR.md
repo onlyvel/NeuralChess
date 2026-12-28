@@ -18,6 +18,7 @@ The first implementation provides four selectable profiles:
 - Aggressive: broader sampling and more willingness to explore sharp alternatives.
 - Positional: lower temperature and a narrower candidate nucleus.
 - Creative: higher temperature and a broader candidate nucleus.
+- Tactical: a narrower, more deliberate candidate nucleus intended to favor forcing continuations represented by the learned policy. Its slogan is “+1 progress toward checkmate”; this is a style description, not a guarantee that every move advances a forced mate.
 
 These values are **initial design priors**, not learned personality measurements or calibrated Elo levels. They are kept in one profile registry so future training can replace the priors with corpus-fitted values.
 
