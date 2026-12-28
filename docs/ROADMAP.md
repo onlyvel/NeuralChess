@@ -14,7 +14,7 @@
 - [ ] Phase 7e: scale training data and self-play, compare checkpoints on a meaningful held-out set, and establish reproducible strength metrics
 - [x] Phase 8a: model manifest schema, manifest validation tests, opt-in IndexedDB experience storage, and held-out evaluation script
 - [x] Phase 8b packaging: trained prototype checksum, Firefox package integrity checks, and automated rolling GitHub Release workflow
-- [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
+- [x] Phase 8c UI foundation: live board threat overview for checked king, attacked friendly pieces, and attacked enemy pieces (attack-map based; not a tactical search)\n- [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
 - [x] Phase 8d foundation: selectable human personality priors, legal top-p policy sampling, and separation of deterministic analysis ranking from optional play-mode sampling
 - [ ] Phase 8e: fit personality profiles from larger human PGN corpora and train/calibrate a dedicated neural move-quality model for inaccuracy, mistake, and blunder prediction
 - [ ] Phase 9: permitted website integrations, browser compatibility testing, Mozilla signing, and public add-on release
