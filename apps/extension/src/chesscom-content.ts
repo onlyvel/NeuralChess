@@ -99,7 +99,7 @@ function ensurePanel(): void {
   if (document.getElementById(ROOT_ID)) return;
   const host = document.createElement("div");
   host.id = ROOT_ID;
-  host.style.cssText = "all:initial;position:fixed;right:16px;bottom:18px;z-index:2147483647;font-family:Inter,system-ui,sans-serif;color:#f4f4f4;";
+  host.style.cssText = "all:initial;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483647;font-family:Inter,system-ui,sans-serif;color:#f4f4f4;max-width:calc(100vw - 24px);";
   const shadow = host.attachShadow({ mode: "open" });
   const style = document.createElement("style");
   style.textContent = `
@@ -107,7 +107,7 @@ function ensurePanel(): void {
     *{box-sizing:border-box}
     .launcher{border:1px solid #81582e;border-radius:999px;background:#211b14;color:#f4f4f4;padding:12px 16px;font:800 12px Inter,system-ui,sans-serif;letter-spacing:.03em;box-shadow:0 6px 24px #0008;cursor:pointer}
     .launcher b{color:#efa94f}
-    .panel{display:none;width:280px;margin-bottom:10px;padding:15px;border:1px solid #54412b;border-radius:14px;background:#17191d;box-shadow:0 12px 38px #000a}
+    .panel{display:none;width:280px;max-width:calc(100vw - 24px);margin-bottom:10px;padding:15px;border:1px solid #54412b;border-radius:14px;background:#17191d;box-shadow:0 12px 38px #000a}
     .panel.open{display:block}
     .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
     .brand{font-size:13px;font-weight:850;letter-spacing:.02em}.brand span{color:#efa94f}
