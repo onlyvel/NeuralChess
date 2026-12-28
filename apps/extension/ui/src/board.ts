@@ -21,6 +21,8 @@ const customMinutes = document.querySelector<HTMLInputElement>("#custom-minutes"
 const customIncrement = document.querySelector<HTMLInputElement>("#custom-increment");
 const newGameButton = document.querySelector<HTMLButtonElement>("#new-game");
 const engineButton = document.querySelector<HTMLButtonElement>("#engine-toggle");
+const autopilotButton = document.querySelector<HTMLButtonElement>("#autopilot-float");
+const autopilotSideSelect = document.querySelector<HTMLSelectElement>("#autopilot-side");
 const engineTitle = document.querySelector<HTMLElement>("#engine-title");
 const engineDetail = document.querySelector<HTMLElement>("#engine-detail");
 const engineChip = document.querySelector<HTMLElement>("#engine-chip");
@@ -36,7 +38,8 @@ let blackMs = 600000;
 let lastTick = Date.now();
 let inference: NeuralInferenceClient | null = null;
 let modelManifest: NeuralModelManifest | null = null;
-let engineEnabled = false;
+let autopilotEnabled = false;
+let autopilotSide: "w" | "b" = "b";
 let aiThinking = false;
 let aiError: string | null = null;
 let gameEpoch = 0;
@@ -66,17 +69,23 @@ function renderClocks() {
   if (blackClockElement) blackClockElement.textContent = formatClock(blackMs);
 }
 function renderEngine() {
-  if (engineTitle) engineTitle.textContent = aiThinking ? "Neural AI is thinking" : engineEnabled ? "Neural AI enabled" : inference ? "Model loaded" : "Model unavailable";
+  if (engineTitle) engineTitle.textContent = aiThinking ? `Autopilot is playing ${autopilotSide === "w" ? "White" : "Black"}` : autopilotEnabled ? `Autopilot · ${autopilotSide === "w" ? "White" : "Black"}` : inference ? "Model loaded" : "Model unavailable";
   if (engineDetail) engineDetail.textContent = aiError ?? (aiThinking
     ? `Running ${inference?.backend.toUpperCase() ?? "ONNX"} inference.`
     : inference
       ? `Model ${modelManifest?.modelVersion ?? inference.modelVersion} · ${inference.backend.toUpperCase()} backend`
       : "The packaged ONNX model could not be loaded.");
   if (engineButton) {
-    engineButton.disabled = !inference || aiThinking;
-    engineButton.textContent = engineEnabled ? "Disable Neural AI" : "Play vs Neural AI";
+    engineButton.disabled = !inference;
+    engineButton.textContent = autopilotEnabled ? "Turn Autopilot off" : "Turn Autopilot on";
   }
-  if (engineChip) engineChip.textContent = inference ? "NEURAL MODEL READY" : "NEURAL MODEL UNAVAILABLE";
+  if (engineChip) engineChip.textContent = autopilotEnabled ? `AUTOPILOT · ${autopilotSide === "w" ? "WHITE" : "BLACK"}` : inference ? "NEURAL MODEL READY" : "NEURAL MODEL UNAVAILABLE";
+  if (autopilotButton) {
+    autopilotButton.disabled = !inference;
+    autopilotButton.classList.toggle("is-active", autopilotEnabled);
+    autopilotButton.textContent = autopilotEnabled ? "AUTO: ON" : "AUTO: OFF";
+    autopilotButton.setAttribute("aria-pressed", String(autopilotEnabled));
+  }
 }
 function renderStatus() {
   const state = core.status;
@@ -112,7 +121,7 @@ function renderBoard() {
       button.className = `square ${(row + file) % 2 === 0 ? "light" : "dark"}`;
       button.setAttribute("role", "gridcell");
       button.setAttribute("aria-label", `${square}${piece ? `, ${piece.color === "w" ? "white" : "black"} ${piece.type}` : ""}`);
-      button.disabled = aiThinking || (engineEnabled && core.turn === "b");
+      button.disabled = aiThinking || (autopilotEnabled && core.turn === autopilotSide);
       if (selected === square) button.classList.add("selected");
       if (targets.has(square)) button.classList.add("legal-target");
       if (piece) {
@@ -142,7 +151,7 @@ function renderBoard() {
   renderEngine();
 }
 async function runNeuralTurn() {
-  if (!engineEnabled || !inference || aiThinking || finished || core.turn !== "b") return;
+  if (!autopilotEnabled || !inference || aiThinking || finished || core.turn !== autopilotSide) return;
   const turnEpoch = gameEpoch;
   aiThinking = true;
   aiError = null;
@@ -150,18 +159,19 @@ async function runNeuralTurn() {
   renderBoard();
   try {
     const decision = await decideNeuralMove(core, inference);
-    if (turnEpoch !== gameEpoch || finished || !engineEnabled || core.turn !== "b") return;
+    if (turnEpoch !== gameEpoch || finished || !autopilotEnabled || core.turn !== autopilotSide) return;
     core.play({
       from: decision.move.from,
       to: decision.move.to,
       ...(decision.move.promotion ? { promotion: decision.move.promotion as "q" | "r" | "b" | "n" } : {})
     });
-    blackMs += incrementSeconds * 1000;
+    if (autopilotSide === "w") whiteMs += incrementSeconds * 1000;
+    else blackMs += incrementSeconds * 1000;
     lastTick = Date.now();
   } catch (error) {
     if (turnEpoch === gameEpoch) {
       aiError = error instanceof Error ? error.message : "Neural inference failed.";
-      engineEnabled = false;
+      autopilotEnabled = false;
     }
   } finally {
     if (turnEpoch === gameEpoch) {
@@ -171,7 +181,7 @@ async function runNeuralTurn() {
   }
 }
 function handleSquare(square: ChessSquare, piece: PieceAtSquare | null) {
-  if (finished || aiThinking || (engineEnabled && core.turn === "b")) return;
+  if (finished || aiThinking || (autopilotEnabled && core.turn === autopilotSide)) return;
   if (selected) {
     const options = core.legalMoves(selected).filter((move) => move.to === square);
     if (options.length) {
@@ -188,7 +198,7 @@ function handleSquare(square: ChessSquare, piece: PieceAtSquare | null) {
       selected = null;
       lastTick = Date.now();
       renderBoard();
-      if (engineEnabled && core.turn === "b" && !core.status.gameOver) void runNeuralTurn();
+      if (autopilotEnabled && core.turn === autopilotSide && !core.status.gameOver) void runNeuralTurn();
       return;
     }
   }
@@ -209,6 +219,7 @@ function resetGame() {
   incrementSeconds = time.increment;
   lastTick = Date.now();
   renderBoard();
+  if (autopilotEnabled && autopilotSide === "w") void runNeuralTurn();
 }
 async function loadNeuralModel() {
   try {
@@ -239,12 +250,22 @@ timeControl?.addEventListener("change", () => {
 customMinutes?.addEventListener("change", resetGame);
 customIncrement?.addEventListener("change", resetGame);
 newGameButton?.addEventListener("click", resetGame);
-engineButton?.addEventListener("click", () => {
+function toggleAutopilot() {
   if (!inference) return;
-  engineEnabled = !engineEnabled;
+  autopilotEnabled = !autopilotEnabled;
   aiError = null;
   renderBoard();
-  if (engineEnabled && core.turn === "b") void runNeuralTurn();
+  if (autopilotEnabled && core.turn === autopilotSide) void runNeuralTurn();
+}
+engineButton?.addEventListener("click", toggleAutopilot);
+autopilotButton?.addEventListener("click", toggleAutopilot);
+autopilotSideSelect?.addEventListener("change", () => {
+  autopilotSide = autopilotSideSelect.value === "w" ? "w" : "b";
+  gameEpoch += 1;
+  aiThinking = false;
+  aiError = null;
+  renderBoard();
+  if (autopilotEnabled && core.turn === autopilotSide) void runNeuralTurn();
 });
 window.setInterval(() => {
   const now = Date.now();
@@ -264,7 +285,7 @@ window.setInterval(() => {
       finished = true;
       if (statusElement) statusElement.textContent = "White wins on time";
       if (detailElement) detailElement.textContent = "Black's clock expired.";
-      engineEnabled = false;
+      autopilotEnabled = false;
     }
   }
   renderClocks();
