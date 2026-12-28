@@ -2,6 +2,7 @@ import { ChessCore, type ChessSquare } from "../../../engine/core/src/index.js";
 import { decideNeuralMove } from "../../../engine/neural/src/agent.js";
 import { NeuralInferenceClient } from "../../../runtime/src/client.js";
 import { validateModelManifest, type NeuralModelManifest } from "../../../runtime/src/model-manifest.js";
+import { buildChessComSnapshotFen, parseChessComPieceClass } from "./chesscom-position.js";
 
 type RuntimeApi = { getURL(path: string): string };
 type ExtensionGlobal = typeof globalThis & {
@@ -10,9 +11,6 @@ type ExtensionGlobal = typeof globalThis & {
 };
 
 const ROOT_ID = "neuralchess-chesscom-root";
-const PIECE_CLASS = /\\b([wb])([PNBRQK])\\b/;
-const SQUARE_CLASS = /\\bsquare-([1-8])([1-8])\\b/;
-const PIECE_TYPES: Record<string, string> = { P: "p", N: "n", B: "b", R: "r", Q: "q", K: "k" };
 const PIECE_LABELS: Record<string, string> = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen", k: "King" };
 
 let inference: NeuralInferenceClient | null = null;
@@ -62,37 +60,14 @@ function readPosition(board: HTMLElement): { fen: string; core: ChessCore; limit
     return { fen: core.fen, core, limitation: "" };
   }
 
-  const squares = new Map<string, string>();
-  const pieceNodes = Array.from(board.querySelectorAll<HTMLElement>(".piece"));
-  for (const piece of pieceNodes) {
-    const pieceMatch = classText(piece).match(PIECE_CLASS);
-    const squareMatch = classText(piece).match(SQUARE_CLASS);
-    if (!pieceMatch || !squareMatch) continue;
-    const square = String.fromCharCode(96 + Number(squareMatch[1])) + squareMatch[2];
-    squares.set(square, pieceMatch[1] + PIECE_TYPES[pieceMatch[2]]);
-  }
-  if (squares.size < 2) throw new Error("Could not read the pieces from the Chess.com board.");
+  const pieces = Array.from(board.querySelectorAll<HTMLElement>(".piece"))
+    .map((piece) => parseChessComPieceClass(classText(piece)))
+    .filter((piece) => piece !== null);
+  if (pieces.length < 2) throw new Error("Could not read the pieces from the Chess.com board.");
 
   const turn = readSideToMove();
   if (!turn) throw new Error("Cannot identify whose turn it is. Wait for the active clock indicator, then try again.");
-  const ranks: string[] = [];
-  for (let rank = 8; rank >= 1; rank -= 1) {
-    let empty = 0;
-    let row = "";
-    for (let file = 1; file <= 8; file += 1) {
-      const square = String.fromCharCode(96 + file) + rank;
-      const piece = squares.get(square);
-      if (!piece) empty += 1;
-      else {
-        if (empty) row += empty;
-        empty = 0;
-        row += piece[0] === "w" ? piece[1].toUpperCase() : piece[1];
-      }
-    }
-    if (empty) row += empty;
-    ranks.push(row);
-  }
-  const fen = ranks.join("/") + " " + turn + " - - 0 1";
+  const fen = buildChessComSnapshotFen(pieces, turn);
   const core = new ChessCore(fen);
   return {
     fen: core.fen,
