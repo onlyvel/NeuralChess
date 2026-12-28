@@ -25,7 +25,7 @@ await build({ configFile: resolve(root, "apps/extension/vite.config.mjs") });
 const common = {
   manifest_version: 3,
   name: "NeuralChess",
-  version: "0.5.0",
+  version: "0.5.1",
   description: "A neural-only chess AI browser extension.",
   permissions: ["storage"],
   action: { default_popup: "popup.html" },
