@@ -157,7 +157,7 @@ function renderThreats() {
     title.textContent = heading.replace(/<[^>]*>/g, "");
     if (heading.includes("threat-check")) title.classList.add("threat-check");
     const description = document.createElement("span");
-    description.textContent = detail.replace(/<\\/span>$/, "");
+    description.textContent = detail.replace("</span>", "");
     block.append(title, description);
     threatList.append(block);
   }
@@ -238,6 +238,7 @@ function renderBoard() {
     boardElement.append(overlay);
   }
   renderStatus();
+  renderThreats();
   renderClocks();
   renderEngine();
 }
