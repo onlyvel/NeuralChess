@@ -25,8 +25,8 @@ await build({ configFile: resolve(root, "apps/extension/vite.config.mjs") });
 const common = {
   manifest_version: 3,
   name: "NeuralChess",
-  version: "0.5.2",
-  description: "A neural-only chess AI browser extension.",
+  version: "0.5.3",
+  description: "A neural-only chess AI browser extension with a Chess.com analysis overlay.",
   permissions: ["storage"],
   action: { default_popup: "popup.html" },
   options_page: "options.html",
@@ -49,16 +49,41 @@ for (const target of targets) {
     cpSync(resolve(ortDist, asset), resolve(assetsDir, asset));
   }
 
+  // Content scripts must be classic scripts, not ES modules.
+  await build({
+    configFile: false,
+    root,
+    publicDir: false,
+    build: {
+      outDir: outputDir,
+      emptyOutDir: false,
+      minify: true,
+      lib: {
+        entry: resolve(root, "apps/extension/src/chesscom-content.ts"),
+        name: "NeuralChessChessCom",
+        formats: ["iife"],
+        fileName: () => "chesscom-content.js"
+      },
+      rollupOptions: {
+        output: { inlineDynamicImports: true }
+      }
+    }
+  });
+
   const manifest = {
     ...common,
     background: { scripts: ["background.js"] },
+    content_scripts: [{
+      matches: ["https://www.chess.com/*", "https://chess.com/*"],
+      js: ["chesscom-content.js"],
+      run_at: "document_idle",
+      all_frames: false
+    }],
     browser_specific_settings: {
       gecko: {
         id: "neuralchess@onlyvel.local",
         strict_min_version: "142.0",
-        data_collection_permissions: {
-          required: ["none"]
-        }
+        data_collection_permissions: { required: ["none"] }
       }
     }
   };
@@ -67,7 +92,7 @@ for (const target of targets) {
     resolve(outputDir, "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n"
   );
-  console.log(`Built ${target} extension: dist/${target} (copied ${wasmAssets.length} ONNX Runtime assets)`);
+  console.log(`Built ${target} extension with Chess.com content integration and ${wasmAssets.length} ONNX Runtime assets.`);
 }
 
 rmSync(tempDir, { recursive: true, force: true });
