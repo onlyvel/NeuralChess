@@ -83,8 +83,9 @@ jobs:
               cat "$LOG_FILE"
               rm -f "$LOG_FILE"
               break
+            else
+              STATUS=$?
             fi
-            STATUS=$?
             cat "$LOG_FILE"
             if grep -qi "Request was throttled" "$LOG_FILE" && [ "$attempt" -lt 3 ]; then
               echo "Mozilla API is rate-limiting signing; retrying in 25 seconds (attempt $attempt/3)."
