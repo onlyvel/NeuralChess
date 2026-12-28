@@ -28,6 +28,7 @@ const personalitySelect = document.querySelector<HTMLSelectElement>("#personalit
 const engineTitle = document.querySelector<HTMLElement>("#engine-title");
 const engineDetail = document.querySelector<HTMLElement>("#engine-detail");
 const engineChip = document.querySelector<HTMLElement>("#engine-chip");
+const threatList = document.querySelector<HTMLElement>("#threat-list");
 const glyphs: Record<string, string> = { wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙", bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟" };
 
 let core = new ChessCore();
@@ -111,6 +112,55 @@ function renderStatus() {
 }
 function squareName(row: number, file: number): ChessSquare {
   return `${String.fromCharCode(97 + file)}${8 - row}` as ChessSquare;
+}
+function pieceLabel(piece: PieceAtSquare): string {
+  const names: Record<string, string> = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen", k: "King" };
+  return names[piece.type] ?? "Piece";
+}
+function renderThreats() {
+  if (!threatList) return;
+  const side = core.turn;
+  const enemy = side === "w" ? "b" : "w";
+  const threatened: string[] = [];
+  const targets: string[] = [];
+  const board = core.board;
+  for (let row = 0; row < 8; row += 1) {
+    for (let file = 0; file < 8; file += 1) {
+      const piece = board[row]?.[file] ?? null;
+      if (!piece) continue;
+      const square = squareName(row, file);
+      if (piece.color === side && core.isSquareAttacked(square, enemy)) {
+        const defended = core.isSquareAttacked(square, side);
+        threatened.push(`${pieceLabel(piece)} on ${square} · ${defended ? "defended" : "no friendly defender detected"}`);
+      } else if (piece.color === enemy && core.isSquareAttacked(square, side)) {
+        targets.push(`${pieceLabel(piece)} on ${square}`);
+      }
+    }
+  }
+  const sections: string[] = [];
+  if (core.status.inCheck) sections.push(`<strong class="threat-check">CHECK</strong><span>Your king is under attack.</span>`);
+  if (threatened.length) sections.push(`<strong>Pieces under attack</strong><span>${threatened.slice(0, 4).join(" · ")}</span>`);
+  if (targets.length) sections.push(`<strong>Attacked enemy pieces</strong><span>${targets.slice(0, 4).join(" · ")}</span>`);
+  threatList.replaceChildren();
+  if (!sections.length) {
+    const quiet = document.createElement("p");
+    quiet.className = "muted";
+    quiet.textContent = "No direct piece attacks detected for the side to move.";
+    threatList.append(quiet);
+    return;
+  }
+  for (let index = 0; index < sections.length; index += 1) {
+    const block = document.createElement("div");
+    block.className = "threat-item";
+    const [heading, detail] = sections[index].split("<span>");
+    const title = document.createElement("strong");
+    title.textContent = heading.replace(/<[^>]*>/g, "");
+    if (heading.includes("threat-check")) title.classList.add("threat-check");
+    const description = document.createElement("span");
+    description.textContent = detail.replace(/<\\/span>$/, "");
+    block.append(title, description);
+    threatList.append(block);
+  }
 }
 function renderBoard() {
   if (!boardElement) return;
