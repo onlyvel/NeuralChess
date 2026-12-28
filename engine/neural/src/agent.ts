@@ -1,5 +1,5 @@
 import { ChessCore, type LegalMove } from "../../core/src/index.js";
-import { normalizedPolicyEntropy, rankLegalPolicy, selectTopPolicy } from "../../human-model/src/index.js";
+import { normalizedPolicyEntropy, rankLegalPolicy, samplePolicy, selectTopPolicy } from "../../human-model/src/index.js";
 import type { HumanStyleProfile } from "../../human-model/src/types.js";
 import { encodePosition, policyIndexForMove } from "./encoding.js";
 import type { NeuralModel } from "./types.js";
@@ -10,6 +10,8 @@ export interface NeuralDecision {
   entropy: number;
   confidence: number;
   policyIndex: number;
+  selectedProbability: number;
+  bestPolicyIndex: number;
 }
 
 /** Runs one forward pass and selects only a rules-core-approved move. */
@@ -28,8 +30,13 @@ export async function decideNeuralMove(
     encoded.legalPolicyIndices,
     profile?.temperature ?? 1
   );
-  const policyIndex = selectTopPolicy(ranking);
-  if (policyIndex === null) throw new Error("No legal neural action is available.");
+  const bestPolicyIndex = selectTopPolicy(ranking);
+  const policyIndex = profile
+    ? samplePolicy(ranking, profile.topP)
+    : bestPolicyIndex;
+  if (policyIndex === null || bestPolicyIndex === null) {
+    throw new Error("No legal neural action is available.");
+  }
 
   const candidate = core.legalMoves().find(
     (move) => policyIndexForMove(move, encoded.sideToMove) === policyIndex
@@ -41,6 +48,8 @@ export async function decideNeuralMove(
     value: output.value,
     entropy: normalizedPolicyEntropy(ranking),
     confidence: ranking[0]?.probability ?? 0,
-    policyIndex
+    policyIndex,
+    selectedProbability: ranking.find((item) => item.policyIndex === policyIndex)?.probability ?? 0,
+    bestPolicyIndex
   };
 }
