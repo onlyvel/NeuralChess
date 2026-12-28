@@ -1,6 +1,7 @@
 import "./styles.css";
 import { ChessCore, type ChessSquare, type PieceAtSquare } from "../../../../engine/core/src/index.js";
 import { decideNeuralMove } from "../../../../engine/neural/src/agent.js";
+import { getPersonalityProfile, type ChessPersonality } from "../../../../engine/human-model/src/index.js";
 import { NeuralInferenceClient } from "../../../../runtime/src/client.js";
 import { validateModelManifest, type NeuralModelManifest } from "../../../../runtime/src/model-manifest.js";
 
@@ -23,6 +24,7 @@ const newGameButton = document.querySelector<HTMLButtonElement>("#new-game");
 const engineButton = document.querySelector<HTMLButtonElement>("#engine-toggle");
 const autopilotButton = document.querySelector<HTMLButtonElement>("#autopilot-float");
 const autopilotSideSelect = document.querySelector<HTMLSelectElement>("#autopilot-side");
+const personalitySelect = document.querySelector<HTMLSelectElement>("#personality-select");
 const engineTitle = document.querySelector<HTMLElement>("#engine-title");
 const engineDetail = document.querySelector<HTMLElement>("#engine-detail");
 const engineChip = document.querySelector<HTMLElement>("#engine-chip");
@@ -40,6 +42,7 @@ let inference: NeuralInferenceClient | null = null;
 let modelManifest: NeuralModelManifest | null = null;
 let autopilotEnabled = false;
 let autopilotSide: "w" | "b" = "b";
+let personality: ChessPersonality = "balanced";
 let aiThinking = false;
 let aiError: string | null = null;
 let gameEpoch = 0;
@@ -69,7 +72,7 @@ function renderClocks() {
   if (blackClockElement) blackClockElement.textContent = formatClock(blackMs);
 }
 function renderEngine() {
-  if (engineTitle) engineTitle.textContent = aiThinking ? `Autopilot is playing ${autopilotSide === "w" ? "White" : "Black"}` : autopilotEnabled ? `Autopilot · ${autopilotSide === "w" ? "White" : "Black"}` : inference ? "Model loaded" : "Model unavailable";
+  if (engineTitle) engineTitle.textContent = aiThinking ? `Autopilot is playing ${autopilotSide === "w" ? "White" : "Black"}` : autopilotEnabled ? `Autopilot · ${personality} · ${autopilotSide === "w" ? "White" : "Black"}` : inference ? "Model loaded" : "Model unavailable";
   if (engineDetail) engineDetail.textContent = aiError ?? (aiThinking
     ? `Running ${inference?.backend.toUpperCase() ?? "ONNX"} inference.`
     : inference
@@ -159,7 +162,7 @@ async function runNeuralTurn() {
   selected = null;
   renderBoard();
   try {
-    const decision = await decideNeuralMove(core, inference);
+    const decision = await decideNeuralMove(core, inference, getPersonalityProfile(personality));
     if (turnEpoch !== gameEpoch || finished || !autopilotEnabled || core.turn !== autopilotSide) return;
     core.play({
       from: decision.move.from,
@@ -260,6 +263,12 @@ function toggleAutopilot() {
 }
 engineButton?.addEventListener("click", toggleAutopilot);
 autopilotButton?.addEventListener("click", toggleAutopilot);
+personalitySelect?.addEventListener("change", () => {
+  const value = personalitySelect.value;
+  personality = value === "aggressive" || value === "positional" || value === "creative" ? value : "balanced";
+  aiError = null;
+  renderBoard();
+});
 autopilotSideSelect?.addEventListener("change", () => {
   autopilotSide = autopilotSideSelect.value === "w" ? "w" : "b";
   aiError = null;
