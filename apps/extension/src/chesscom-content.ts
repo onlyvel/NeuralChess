@@ -164,6 +164,7 @@ function ensurePanel(): void {
   panelStatus = panel.querySelector("[data-status]");
   panelResult = panel.querySelector("[data-result]");
   analyzeButton = panel.querySelector("[data-analyze]");
+  if (analyzeButton) analyzeButton.disabled = true;
   launcher.addEventListener("click", () => panel?.classList.toggle("open"));
   panel.querySelector(".close")?.addEventListener("click", () => panel?.classList.remove("open"));
   analyzeButton?.addEventListener("click", () => void analyzeCurrentPosition());
@@ -251,19 +252,23 @@ function renderThreatSummary(core: ChessCore): string {
 async function analyzeCurrentPosition(): Promise<void> {
   if (!inference || !activeBoard || analyzing) return;
   analyzing = true;
+  const boardAtStart = activeBoard;
   if (analyzeButton) analyzeButton.disabled = true;
   if (panelStatus) panelStatus.textContent = "Reading board and running neural inference…";
   if (panelResult) panelResult.hidden = true;
   try {
-    const position = readPosition(activeBoard);
-    lastFen = position.fen;
+    const position = readPosition(boardAtStart);
     const decision = await decideNeuralMove(position.core, inference);
-    renderArrow(activeBoard, decision.bestMove.from, decision.bestMove.to);
+    if (activeBoard !== boardAtStart || readPosition(boardAtStart).fen !== position.fen) {
+      if (panelStatus) panelStatus.textContent = "The board changed during analysis. Run analysis again.";
+      return;
+    }
+    renderArrow(boardAtStart, decision.bestMove.from, decision.bestMove.to);
     if (panelResult) {
       panelResult.hidden = false;
       panelResult.textContent =
         "Best move: " + decision.bestMove.san + "\n" +
-        "Confidence: " + Math.round(decision.confidence * 100) + "%\n" +
+        "Top-move probability: " + Math.round(decision.confidence * 100) + "%\n" +
         "Position value: " + decision.value.toFixed(3) + "\n" +
         renderThreatSummary(position.core);
     }
@@ -293,9 +298,13 @@ async function loadModel(): Promise<void> {
     const checksum = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("Neural model checksum verification failed.");
     inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion);
-    if (panelStatus) panelStatus.textContent = activeBoard ? "Neural model ready · " + inference.backend.toUpperCase() : "Neural model ready. Open a Chess.com analysis board.";\n    if (analyzeButton) analyzeButton.disabled = !activeBoard;
+    if (panelStatus) panelStatus.textContent = activeBoard
+      ? "Neural model ready · " + inference.backend.toUpperCase()
+      : "Neural model ready. Open a Chess.com analysis board.";
+    if (analyzeButton) analyzeButton.disabled = !activeBoard;
   } catch (error) {
-    if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";\n    if (analyzeButton) analyzeButton.disabled = true;
+    if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";
+    if (analyzeButton) analyzeButton.disabled = true;
   }
 }
 
@@ -320,9 +329,11 @@ function syncBoard(): void {
   activeBoard = next;
   clearArrow();
   if (activeBoard) {
+    if (analyzeButton) analyzeButton.disabled = !inference;
     if (panelStatus) panelStatus.textContent = inference ? "Analysis board detected. Select Analyze position." : "Analysis board detected. Loading neural model…";
-  } else if (panelStatus) {
-    panelStatus.textContent = "Open a Chess.com analysis board to use NeuralChess.";
+  } else {
+    if (analyzeButton) analyzeButton.disabled = true;
+    if (panelStatus) panelStatus.textContent = "Open a Chess.com analysis board to use NeuralChess.";
   }
 }
 
