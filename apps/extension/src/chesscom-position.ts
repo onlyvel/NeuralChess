@@ -63,7 +63,7 @@ export function buildChessComSnapshotFen(
 
 export function parseChessComSideToMove(value: string | null | undefined): ChessComSideToMove | null {
   const normalized = value?.trim().toLowerCase() ?? "";
-  if (normalized === "w" || normalized === "white" || normalized.includes("clock-white")) return "w";
-  if (normalized === "b" || normalized === "black" || normalized.includes("clock-black")) return "b";
+  if (normalized === "w" || normalized.includes("white") || normalized.includes("clock-white")) return "w";
+  if (normalized === "b" || normalized.includes("black") || normalized.includes("clock-black")) return "b";
   return null;
 }
