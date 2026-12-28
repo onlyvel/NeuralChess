@@ -5,8 +5,8 @@ export interface ChessComPiece {
   piece: string;
 }
 
-const PIECE_CLASS = /\\b([wb])([PNBRQK])\\b/;
-const SQUARE_CLASS = /\\bsquare-([1-8])([1-8])\\b/;
+const PIECE_CLASS = /\b([wb])([PNBRQK])\b/;
+const SQUARE_CLASS = /\bsquare-([1-8])([1-8])\b/;
 const PIECE_TYPES: Record<string, string> = {
   P: "p", N: "n", B: "b", R: "r", Q: "q", K: "k"
 };
