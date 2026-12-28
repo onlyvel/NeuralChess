@@ -46,7 +46,7 @@ jobs:
             const root = join('dist', browser);
             const extension = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
             if (extension.manifest_version !== 3) throw new Error(browser + ': invalid extension manifest.');
-            if (!extension.content_scripts?.some((entry) => entry.matches?.includes('https://www.chess.com/*') && entry.js?.includes('chesscom-content.js'))) throw new Error(browser + ': Chess.com content script is not registered.');
+            if (!extension.content_scripts?.some((entry) => entry.matches?.includes('https://www.chess.com/analysis*') && entry.js?.includes('chesscom-content.js'))) throw new Error(browser + ': Chess.com content script is not registered.');
             if (!extension.web_accessible_resources?.some((entry) => entry.resources?.includes('inference-worker.js'))) throw new Error(browser + ': inference worker is not web accessible to Chess.com.');
             for (const file of ['board.html', 'inference-worker.js', 'chesscom-content.js', 'models/manifest.json', 'models/neuralchess_phase3b.onnx']) {
               if (!statSync(join(root, file)).isFile()) throw new Error(browser + ': missing ' + file);
@@ -77,7 +77,25 @@ jobs:
             exit 1
           fi
           mkdir -p dist/signed
-          npx --yes web-ext sign --channel=unlisted --source-dir dist/firefox --artifacts-dir dist/signed --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          for attempt in 1 2 3; do
+            LOG_FILE="$(mktemp)"
+            if npx --yes web-ext sign --channel=unlisted --source-dir dist/firefox --artifacts-dir dist/signed --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" >"$LOG_FILE" 2>&1; then
+              cat "$LOG_FILE"
+              rm -f "$LOG_FILE"
+              break
+            fi
+            STATUS=$?
+            cat "$LOG_FILE"
+            if grep -qi "Request was throttled" "$LOG_FILE" && [ "$attempt" -lt 3 ]; then
+              echo "Mozilla API is rate-limiting signing; retrying in 25 seconds (attempt $attempt/3)."
+              rm -f "$LOG_FILE"
+              sleep 25
+            else
+              rm -f "$LOG_FILE"
+              exit "$STATUS"
+            fi
+          done
+          test -n "$(find dist/signed -maxdepth 1 -type f -name '*.xpi' -print -quit)"
       - name: Verify signed XPI exists
         if: github.ref == 'refs/heads/main'
         run: |
