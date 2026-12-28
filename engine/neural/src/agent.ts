@@ -6,6 +6,7 @@ import type { NeuralModel } from "./types.js";
 
 export interface NeuralDecision {
   move: LegalMove;
+  bestMove: LegalMove;
   value: number;
   entropy: number;
   confidence: number;
@@ -38,13 +39,18 @@ export async function decideNeuralMove(
     throw new Error("No legal neural action is available.");
   }
 
-  const candidate = core.legalMoves().find(
+  const legalMoves = core.legalMoves();
+  const candidate = legalMoves.find(
     (move) => policyIndexForMove(move, encoded.sideToMove) === policyIndex
   );
-  if (!candidate) throw new Error("Neural policy selected an action outside the legal move list.");
+  const bestCandidate = legalMoves.find(
+    (move) => policyIndexForMove(move, encoded.sideToMove) === bestPolicyIndex
+  );
+  if (!candidate || !bestCandidate) throw new Error("Neural policy selected an action outside the legal move list.");
 
   return {
     move: candidate,
+    bestMove: bestCandidate,
     value: output.value,
     entropy: normalizedPolicyEntropy(ranking),
     confidence: ranking[0]?.probability ?? 0,
