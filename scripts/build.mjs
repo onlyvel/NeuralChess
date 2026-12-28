@@ -79,6 +79,10 @@ for (const target of targets) {
       run_at: "document_idle",
       all_frames: false
     }],
+    web_accessible_resources: [{
+      resources: ["inference-worker.js", "models/*", "assets/*"],
+      matches: ["https://www.chess.com/*", "https://chess.com/*"]
+    }],
     browser_specific_settings: {
       gecko: {
         id: "neuralchess@onlyvel.local",
