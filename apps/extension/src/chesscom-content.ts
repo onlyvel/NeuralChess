@@ -55,10 +55,14 @@ function readPosition(board: HTMLElement): { fen: string; core: ChessCore; limit
     board.getAttribute("data-position"),
     document.querySelector<HTMLElement>("[data-fen]")?.dataset.fen
   ];
-  const suppliedFen = fenCandidates.find((value) => value && value.split(" ").length >= 4);
-  if (suppliedFen) {
-    const core = new ChessCore(suppliedFen);
-    return { fen: core.fen, core, limitation: "" };
+  for (const suppliedFen of fenCandidates) {
+    if (!suppliedFen || suppliedFen.split(" ").length < 4) continue;
+    try {
+      const core = new ChessCore(suppliedFen);
+      return { fen: core.fen, core, limitation: "" };
+    } catch {
+      // Ignore unrelated or stale page attributes and use the visible board snapshot.
+    }
   }
 
   const pieces = Array.from(board.querySelectorAll<HTMLElement>(".piece"))
