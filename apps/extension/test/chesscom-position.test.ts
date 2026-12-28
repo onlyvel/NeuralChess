@@ -2,10 +2,17 @@ import { describe, expect, it } from "vitest";
 import { ChessCore } from "../../../engine/core/src/index.js";
 import {
   buildChessComSnapshotFen,
-  parseChessComPieceClass
+  parseChessComPieceClass,
+  parseChessComSideToMove
 } from "../src/chesscom-position.js";
 
-describe("Chess.com board parsing", () => {\n  it("normalizes side-to-move values from FEN and clock metadata", () => {\n    expect(parseChessComSideToMove("w")).toBe("w");\n    expect(parseChessComSideToMove("clock-black")).toBe("b");\n    expect(parseChessComSideToMove("unknown")).toBeNull();\n  });\n
+describe("Chess.com board parsing", () => {
+  it("normalizes side-to-move values from FEN and clock metadata", () => {
+    expect(parseChessComSideToMove("w")).toBe("w");
+    expect(parseChessComSideToMove("clock-black")).toBe("b");
+    expect(parseChessComSideToMove("unknown")).toBeNull();
+  });
+
   it("parses white and black piece/square class tokens", () => {
     expect(parseChessComPieceClass("piece wP square-52")).toEqual({ square: "e2", piece: "wp" });
     expect(parseChessComPieceClass("piece bK square-58")).toEqual({ square: "e8", piece: "bk" });
