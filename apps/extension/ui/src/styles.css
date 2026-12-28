@@ -43,3 +43,12 @@ footer { margin-top: 17px; color: #777e87; font-size: 10px; text-align: center; 
 .chessboard{position:relative}
 .move-arrow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
 .neural-move-arrow{stroke:#f2a64b;stroke-width:13;stroke-linecap:round;opacity:.88;filter:drop-shadow(0 2px 2px #20160d);}
+
+/* Tactical threat overview */
+.threat-panel{border-color:#4a3a28}
+#threat-list{display:grid;gap:10px}
+.threat-item{display:grid;gap:4px;padding-top:9px;border-top:1px solid #34302a}
+.threat-item:first-child{padding-top:0;border-top:0}
+.threat-item strong{font-size:11px;color:#e6ad68}
+.threat-item span{font-size:10px;line-height:1.6;color:#c0c3c8}
+.threat-item .threat-check{color:#f08b70}
