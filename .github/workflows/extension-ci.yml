@@ -65,11 +65,16 @@ jobs:
       - name: Validate with Mozilla web-ext
         run: npx --yes web-ext lint --source-dir dist/firefox --output=text
       - name: Sign Firefox extension for self-distribution
-        if: github.ref == 'refs/heads/main' && secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != ''
+        if: github.ref == 'refs/heads/main'
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-        run: npx --yes web-ext sign --channel=unlisted --source-dir dist/firefox --artifacts-dir dist/signed --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "Mozilla signing skipped: configure AMO_JWT_ISSUER and AMO_JWT_SECRET repository Actions secrets."
+            exit 0
+          fi
+          npx --yes web-ext sign --channel=unlisted --source-dir dist/firefox --artifacts-dir dist/signed --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
       - name: Package Firefox extension for release
         if: github.ref == 'refs/heads/main'
         run: cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
