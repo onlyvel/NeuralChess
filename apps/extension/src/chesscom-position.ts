@@ -60,3 +60,10 @@ export function buildChessComSnapshotFen(
   }
   return ranks.join("/") + " " + turn + " - - 0 1";
 }
+
+export function parseChessComSideToMove(value: string | null | undefined): ChessComSideToMove | null {
+  const normalized = value?.trim().toLowerCase() ?? "";
+  if (normalized === "w" || normalized === "white" || normalized.includes("clock-white")) return "w";
+  if (normalized === "b" || normalized === "black" || normalized.includes("clock-black")) return "b";
+  return null;
+}
