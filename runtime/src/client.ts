@@ -30,7 +30,7 @@ export class NeuralInferenceClient implements NeuralModel {
     workerUrl: string,
     _modelUrl: string,
     modelVersion: string,
-    modelBytes: Uint8Array
+    modelBytes: ArrayBuffer
   ): Promise<NeuralInferenceClient> {
     const worker = new Worker(workerUrl, { type: "module", name: "neuralchess-inference" });
     const ready = new Promise<WorkerResponse>((resolve, reject) => {
@@ -50,8 +50,8 @@ export class NeuralInferenceClient implements NeuralModel {
     });
 
     try {
-      const request: WorkerRequest = { id: 0, type: "INIT", modelData: modelBytes.buffer };
-      worker.postMessage(request, [modelBytes.buffer]);
+      const request: WorkerRequest = { id: 0, type: "INIT", modelData: modelBytes };
+      worker.postMessage(request, [modelBytes]);
       const response = await ready;
       if (response.type !== "READY") throw new Error("Inference worker did not become ready.");
       return new NeuralInferenceClient(worker, response.backend, modelVersion);
