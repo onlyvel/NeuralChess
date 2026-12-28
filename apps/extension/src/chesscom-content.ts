@@ -264,7 +264,7 @@ async function loadModel(): Promise<void> {
 }
 
 function isAnalysisPage(): boolean {
-  return /^\\/analysis(?:\\/|$)/.test(location.pathname);
+  return /^\/analysis(?:\/|$)/.test(location.pathname);
 }
 
 function syncBoard(): void {
