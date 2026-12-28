@@ -1,7 +1,7 @@
 import type { HumanStyleProfile } from "./types.js";
 
 /** Play styles change move selection, not the underlying chess rules. */
-export type ChessPersonality = "balanced" | "aggressive" | "positional" | "creative";
+export type ChessPersonality = "balanced" | "aggressive" | "positional" | "creative" | "tactical";
 
 export interface PersonalityDefinition {
   id: ChessPersonality;
@@ -43,6 +43,16 @@ export const PERSONALITY_PROFILES: Record<ChessPersonality, PersonalityDefinitio
       temperature: 0.72, topP: 0.78, baseThinkShare: 0.052,
       uncertaintyWeight: 0.1, complexityWeight: 0.08,
       phaseTimeMultiplier: 1.12, minimumThinkMs: 45, maximumThinkShare: 0.28
+    }
+  },
+  tactical: {
+    id: "tactical",
+    label: "Tactical",
+    description: "Looks for forcing checks, captures, and attacking continuations when the learned policy supports them.",
+    profile: {
+      temperature: 0.98, topP: 0.86, baseThinkShare: 0.07,
+      uncertaintyWeight: 0.18, complexityWeight: 0.15,
+      phaseTimeMultiplier: 1.08, minimumThinkMs: 45, maximumThinkShare: 0.32
     }
   },
   creative: {
