@@ -15,6 +15,8 @@
 - [x] Phase 8a: model manifest schema, manifest validation tests, opt-in IndexedDB experience storage, and held-out evaluation script
 - [x] Phase 8b packaging: trained prototype checksum, Firefox package integrity checks, and automated rolling GitHub Release workflow
 - [ ] Phase 8c: probability/value calibration, inference latency profiling, and low-memory device benchmarks
+- [x] Phase 8d foundation: selectable human personality priors, legal top-p policy sampling, and separation of deterministic analysis ranking from optional play-mode sampling
+- [ ] Phase 8e: fit personality profiles from larger human PGN corpora and train/calibrate a dedicated neural move-quality model for inaccuracy, mistake, and blunder prediction
 - [ ] Phase 9: permitted website integrations, browser compatibility testing, Mozilla signing, and public add-on release
 
 ## Model validation boundary
@@ -29,3 +31,8 @@ Do not describe the prototype as a strong or competitive chess engine. Phase 7e 
 - Deterministic chess rules are allowed for legal move generation and terminal-state detection.
 - Neural policy/value inference is responsible for move preference.
 - Browser integrations must not provide hidden assistance during competitive human-vs-human games.
+
+
+## Human-like behavior
+
+See [Human behavior architecture](HUMAN_BEHAVIOR.md). The first personality profiles are explicit priors, while the supervised policy already learns from moves played in human PGNs. A dedicated, calibrated blunder classifier is still future work; policy probability alone is not a reliable blunder label.
