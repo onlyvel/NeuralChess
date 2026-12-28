@@ -263,15 +263,30 @@ async function loadModel(): Promise<void> {
   }
 }
 
+function isAnalysisPage(): boolean {
+  return /^\\/analysis(?:\\/|$)/.test(location.pathname);
+}
+
 function syncBoard(): void {
+  if (!isAnalysisPage()) {
+    activeBoard = null;
+    clearArrow();
+    document.getElementById(ROOT_ID)?.remove();
+    panel = null;
+    panelStatus = null;
+    panelResult = null;
+    analyzeButton = null;
+    return;
+  }
+  if (!document.getElementById(ROOT_ID)) ensurePanel();
   const next = boardCandidates().sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0] ?? null;
   if (next === activeBoard) return;
   activeBoard = next;
   clearArrow();
   if (activeBoard) {
-    if (panelStatus) panelStatus.textContent = inference ? "Chess.com board detected. Select Analyze position." : "Chess.com board detected. Loading neural model…";
+    if (panelStatus) panelStatus.textContent = inference ? "Analysis board detected. Select Analyze position." : "Analysis board detected. Loading neural model…";
   } else if (panelStatus) {
-    panelStatus.textContent = "Open a Chess.com game board to use NeuralChess.";
+    panelStatus.textContent = "Open a Chess.com analysis board to use NeuralChess.";
   }
 }
 
