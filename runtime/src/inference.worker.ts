@@ -14,18 +14,24 @@ function respond(message: WorkerResponse, transfer: Transferable[] = []): void {
   scope.postMessage(message, transfer);
 }
 
-async function initialize(id: number, modelUrl: string): Promise<void> {
+async function initialize(id: number, modelData: ArrayBuffer): Promise<void> {
   ort.env.wasm.wasmPaths = new URL("./assets/", scope.location.href).toString();
   ort.env.wasm.numThreads = 1;
 
-  try {
-    session = await ort.InferenceSession.create(modelUrl, {
-      executionProviders: ["webgpu"],
-      graphOptimizationLevel: "all"
-    });
-    activeBackend = "webgpu";
-  } catch {
-    session = await ort.InferenceSession.create(modelUrl, {
+  const model = new Uint8Array(modelData);
+  if (typeof navigator !== "undefined" && "gpu" in navigator) {
+    try {
+      session = await ort.InferenceSession.create(model, {
+        executionProviders: ["webgpu"],
+        graphOptimizationLevel: "all"
+      });
+      activeBackend = "webgpu";
+    } catch {
+      session = null;
+    }
+  }
+  if (!session) {
+    session = await ort.InferenceSession.create(model, {
       executionProviders: ["wasm"],
       graphOptimizationLevel: "all"
     });
@@ -69,7 +75,7 @@ scope.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   void (async () => {
     try {
-      if (message.type === "INIT") await initialize(message.id, message.modelUrl);
+      if (message.type === "INIT") await initialize(message.id, message.modelData);
       else if (message.type === "PREDICT") await predict(message.id, message.input);
       else if (message.type === "DISPOSE") {
         await session?.release();
