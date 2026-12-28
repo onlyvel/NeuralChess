@@ -315,7 +315,7 @@ function syncBoard(): void {
     return;
   }
   if (!document.getElementById(ROOT_ID)) ensurePanel();
-  const next = boardCandidates().sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0] ?? null;
+  const next = boardCandidates()[0] ?? null;
   if (next === activeBoard) return;
   activeBoard = next;
   clearArrow();
