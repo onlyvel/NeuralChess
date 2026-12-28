@@ -284,6 +284,7 @@ async function analyzeCurrentPosition(): Promise<void> {
 
 async function loadModel(): Promise<void> {
   try {
+    if (panelStatus) panelStatus.textContent = "Loading model manifest…";
     const response = await fetch(runtimeUrl("models/manifest.json"));
     if (!response.ok) throw new Error("Could not load the model manifest (" + response.status + ").");
     modelManifest = validateModelManifest(await response.json());
@@ -291,13 +292,16 @@ async function loadModel(): Promise<void> {
       throw new Error("No trained NeuralChess model is available.");
     }
     const modelUrl = runtimeUrl(modelManifest.modelUrl);
+    if (panelStatus) panelStatus.textContent = "Downloading neural model…";
     const modelResponse = await fetch(modelUrl);
     if (!modelResponse.ok) throw new Error("Could not load the neural model (" + modelResponse.status + ").");
     const bytes = await modelResponse.arrayBuffer();
+    if (panelStatus) panelStatus.textContent = "Verifying model integrity…";
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const checksum = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("Neural model checksum verification failed.");
-    inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion);
+    if (panelStatus) panelStatus.textContent = "Initializing neural runtime…";
+    inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion, new Uint8Array(bytes));
     if (panelStatus) panelStatus.textContent = activeBoard
       ? "Neural model ready · " + inference.backend.toUpperCase()
       : "Neural model ready. Open a Chess.com analysis board.";
