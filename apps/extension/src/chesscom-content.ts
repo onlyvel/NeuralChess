@@ -206,6 +206,7 @@ function renderArrow(board: HTMLElement, from: ChessSquare, to: ChessSquare): vo
   svg.append(defs, line);
   document.documentElement.append(svg);
   currentArrow = svg;
+  currentArrowMove = { board, from, to };
 }
 
 function refreshArrow(): void {
