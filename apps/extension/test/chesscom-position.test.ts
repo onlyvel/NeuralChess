@@ -5,7 +5,7 @@ import {
   parseChessComPieceClass
 } from "../src/chesscom-position.js";
 
-describe("Chess.com board parsing", () => {
+describe("Chess.com board parsing", () => {\n  it("normalizes side-to-move values from FEN and clock metadata", () => {\n    expect(parseChessComSideToMove("w")).toBe("w");\n    expect(parseChessComSideToMove("clock-black")).toBe("b");\n    expect(parseChessComSideToMove("unknown")).toBeNull();\n  });\n
   it("parses white and black piece/square class tokens", () => {
     expect(parseChessComPieceClass("piece wP square-52")).toEqual({ square: "e2", piece: "wp" });
     expect(parseChessComPieceClass("piece bK square-58")).toEqual({ square: "e8", piece: "bk" });
