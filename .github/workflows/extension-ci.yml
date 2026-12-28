@@ -88,9 +88,13 @@ jobs:
             fi
             cat "$LOG_FILE"
             if grep -qi "Request was throttled" "$LOG_FILE" && [ "$attempt" -lt 3 ]; then
-              echo "Mozilla API is rate-limiting signing; retrying in 25 seconds (attempt $attempt/3)."
+              WAIT_SECONDS="$(grep -Eo 'Expected available in [0-9]+ seconds' "$LOG_FILE" | grep -Eo '[0-9]+' | head -n 1 || true)"
+              WAIT_SECONDS="${WAIT_SECONDS:-60}"
+              WAIT_SECONDS=$((WAIT_SECONDS + 15))
+              if [ "$WAIT_SECONDS" -gt 600 ]; then WAIT_SECONDS=600; fi
+              echo "Mozilla API is rate-limiting signing; retrying in $WAIT_SECONDS seconds (attempt $attempt/3)."
               rm -f "$LOG_FILE"
-              sleep 25
+              sleep "$WAIT_SECONDS"
             else
               rm -f "$LOG_FILE"
               exit "$STATUS"
