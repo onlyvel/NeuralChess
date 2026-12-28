@@ -25,7 +25,7 @@ await build({ configFile: resolve(root, "apps/extension/vite.config.mjs") });
 const common = {
   manifest_version: 3,
   name: "NeuralChess",
-  version: "0.5.1",
+  version: "0.5.2",
   description: "A neural-only chess AI browser extension.",
   permissions: ["storage"],
   action: { default_popup: "popup.html" },
@@ -55,7 +55,7 @@ for (const target of targets) {
     browser_specific_settings: {
       gecko: {
         id: "neuralchess@onlyvel.local",
-        strict_min_version: "128.0",
+        strict_min_version: "142.0",
         data_collection_permissions: {
           required: ["none"]
         }
