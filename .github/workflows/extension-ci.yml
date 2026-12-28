@@ -62,6 +62,8 @@ jobs:
             console.log(browser + ': package, model checksum, WASM and CSP verified.');
           }
           NODE
+      - name: Validate with Mozilla web-ext
+        run: npx --yes web-ext lint --source-dir dist/firefox --output=text
       - name: Package Firefox extension for release
         if: github.ref == 'refs/heads/main'
         run: cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
