@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizedPolicyEntropy, rankLegalPolicy, samplePolicy, selectTopPolicy } from "../src/decision.js";
 import { allocateThinkingTime, DEFAULT_HUMAN_STYLE } from "../src/time-budget.js";
+import { getPersonalityProfile, PERSONALITY_PROFILES } from "../src/personality.js";
 
 describe("neural policy ranking", () => {
   it("never ranks actions outside the legal mask", () => {
@@ -49,5 +50,16 @@ describe("adaptive clock allocation", () => {
   it("returns zero when the clock is exhausted", () => {
     const result = allocateThinkingTime({ remainingMs: 0, incrementMs: 2, legalMoveCount: 20, policyEntropy: 0.5, value: 0 });
     expect(result.thinkMs).toBe(0);
+  });
+});
+
+describe("human-style personalities", () => {
+  it("exposes the Tactical profile with bounded policy sampling", () => {
+    const tactical = getPersonalityProfile("tactical");
+    expect(PERSONALITY_PROFILES.tactical.label).toBe("Tactical");
+    expect(tactical.temperature).toBeGreaterThan(0);
+    expect(tactical.topP).toBeGreaterThan(0);
+    expect(tactical.topP).toBeLessThanOrEqual(1);
+    expect(tactical.maximumThinkShare).toBeLessThanOrEqual(1);
   });
 });
