@@ -395,6 +395,7 @@ window.setInterval(() => {
     whiteMs = Math.max(0, whiteMs - elapsed);
     if (whiteMs === 0) {
       finished = true;
+      autopilotEnabled = false;
       if (statusElement) statusElement.textContent = "Black wins on time";
       if (detailElement) detailElement.textContent = "White's clock expired.";
     }
