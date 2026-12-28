@@ -81,7 +81,7 @@ for (const target of targets) {
     }],
     web_accessible_resources: [{
       resources: ["inference-worker.js", "models/*", "assets/*"],
-      matches: ["https://www.chess.com/*", "https://chess.com/*"]
+      matches: ["https://www.chess.com/analysis*", "https://chess.com/analysis*"]
     }],
     browser_specific_settings: {
       gecko: {
