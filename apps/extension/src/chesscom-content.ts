@@ -37,8 +37,18 @@ function runtimeUrl(path: string): string {
 function boardCandidates(): HTMLElement[] {
   const candidates = Array.from(document.querySelectorAll<HTMLElement>(
     "wc-chess-board, chess-board, .board"
-  ));
-  return candidates.filter((node) => node.querySelector(".piece"));
+  )).filter((node) => node.querySelector(".piece"));
+  return candidates.sort((a, b) => {
+    const priority = (node: HTMLElement) =>
+      node.matches("wc-chess-board") ? 0 : node.matches("chess-board") ? 1 : 2;
+    const priorityDifference = priority(a) - priority(b);
+    if (priorityDifference !== 0) return priorityDifference;
+    const aspectDifference = (node: HTMLElement) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 ? Math.abs(rect.width / rect.height - 1) : 2;
+    };
+    return aspectDifference(a) - aspectDifference(b);
+  });
 }
 
 function classText(element: Element): string {
@@ -283,7 +293,7 @@ async function loadModel(): Promise<void> {
     const checksum = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
     if (checksum !== modelManifest.sha256.toLowerCase()) throw new Error("Neural model checksum verification failed.");
     inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion);
-    if (panelStatus) panelStatus.textContent = "Neural model ready · " + inference.backend.toUpperCase();
+    if (panelStatus) panelStatus.textContent = activeBoard ? "Neural model ready · " + inference.backend.toUpperCase() : "Neural model ready. Open a Chess.com analysis board.";
   } catch (error) {
     if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";
   }
