@@ -376,7 +376,7 @@ engineButton?.addEventListener("click", toggleAutopilot);
 autopilotButton?.addEventListener("click", toggleAutopilot);
 personalitySelect?.addEventListener("change", () => {
   const value = personalitySelect.value;
-  personality = value === "aggressive" || value === "positional" || value === "creative" ? value : "balanced";
+  personality = value === "aggressive" || value === "positional" || value === "creative" || value === "tactical" ? value : "balanced";
   aiError = null;
   renderBoard();
 });
