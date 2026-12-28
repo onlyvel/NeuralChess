@@ -2,7 +2,7 @@ import { ChessCore, type ChessSquare } from "../../../engine/core/src/index.js";
 import { decideNeuralMove } from "../../../engine/neural/src/agent.js";
 import { NeuralInferenceClient } from "../../../runtime/src/client.js";
 import { validateModelManifest, type NeuralModelManifest } from "../../../runtime/src/model-manifest.js";
-import { buildChessComSnapshotFen, parseChessComPieceClass } from "./chesscom-position.js";
+import { buildChessComSnapshotFen, parseChessComPieceClass, parseChessComSideToMove } from "./chesscom-position.js";
 
 type RuntimeApi = { getURL(path: string): string };
 type ExtensionGlobal = typeof globalThis & {
@@ -65,7 +65,7 @@ function readPosition(board: HTMLElement): { fen: string; core: ChessCore; limit
     .filter((piece) => piece !== null);
   if (pieces.length < 2) throw new Error("Could not read the pieces from the Chess.com board.");
 
-  const turn = readSideToMove();
+  const turn = readSideToMove(board);
   if (!turn) throw new Error("Cannot identify whose turn it is. Wait for the active clock indicator, then try again.");
   const fen = buildChessComSnapshotFen(pieces, turn);
   const core = new ChessCore(fen);
@@ -76,22 +76,35 @@ function readPosition(board: HTMLElement): { fen: string; core: ChessCore; limit
   };
 }
 
-function readSideToMove(): "w" | "b" | null {
+function readSideToMove(board: HTMLElement): "w" | "b" | null {
+  const explicitValues = [
+    board.getAttribute("turn"),
+    board.getAttribute("data-turn"),
+    board.getAttribute("data-side-to-move"),
+    board.dataset.turn,
+    board.dataset.sideToMove,
+    document.querySelector<HTMLElement>("[data-turn]")?.dataset.turn,
+    document.querySelector<HTMLElement>("[data-side-to-move]")?.dataset.sideToMove
+  ];
+  for (const value of explicitValues) {
+    const side = parseChessComSideToMove(value);
+    if (side) return side;
+  }
+
   const active = Array.from(document.querySelectorAll<HTMLElement>(
     ".clock-player-turn, .clock-component.clock-player-turn, [class*='clock-player-turn']"
   ));
   for (const clock of active) {
-    const text = (classText(clock) + " " + clock.getAttribute("data-color") + " " + clock.getAttribute("aria-label")).toLowerCase();
-    if (text.includes("white")) return "w";
-    if (text.includes("black")) return "b";
-    const ancestorText = (classText(clock.parentElement ?? clock) + " " + clock.parentElement?.getAttribute("data-color")).toLowerCase();
-    if (ancestorText.includes("white")) return "w";
-    if (ancestorText.includes("black")) return "b";
+    const own = parseChessComSideToMove(
+      classText(clock) + " " + clock.getAttribute("data-color") + " " + clock.getAttribute("aria-label")
+    );
+    if (own) return own;
+    const parent = clock.parentElement;
+    const parentSide = parseChessComSideToMove(
+      (parent ? classText(parent) : "") + " " + parent?.getAttribute("data-color")
+    );
+    if (parentSide) return parentSide;
   }
-  const explicit = document.querySelector<HTMLElement>("[data-turn], [data-side-to-move]");
-  const value = (explicit?.dataset.turn ?? explicit?.dataset.sideToMove ?? "").toLowerCase();
-  if (value === "w" || value === "white") return "w";
-  if (value === "b" || value === "black") return "b";
   return null;
 }
 
