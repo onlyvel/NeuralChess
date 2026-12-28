@@ -32,6 +32,7 @@ const glyphs: Record<string, string> = { wk: "♔", wq: "♕", wr: "♖", wb: "�
 
 let core = new ChessCore();
 let selected: ChessSquare | null = null;
+let analysisMove: { from: ChessSquare; to: ChessSquare } | null = null;
 let started = false;
 let finished = false;
 let incrementSeconds = 0;
@@ -150,9 +151,61 @@ function renderBoard() {
       boardElement.append(button);
     }
   }
+  if (analysisMove) {
+    const svgNs = "http://www.w3.org/2000/svg";
+    const overlay = document.createElementNS(svgNs, "svg");
+    overlay.setAttribute("class", "move-arrow-overlay");
+    overlay.setAttribute("viewBox", "0 0 800 800");
+    overlay.setAttribute("aria-hidden", "true");
+    const defs = document.createElementNS(svgNs, "defs");
+    const marker = document.createElementNS(svgNs, "marker");
+    marker.setAttribute("id", "neural-arrow-head");
+    marker.setAttribute("markerWidth", "7");
+    marker.setAttribute("markerHeight", "7");
+    marker.setAttribute("refX", "5.5");
+    marker.setAttribute("refY", "3.5");
+    marker.setAttribute("orient", "auto");
+    const head = document.createElementNS(svgNs, "path");
+    head.setAttribute("d", "M0,0 L7,3.5 L0,7 Z");
+    head.setAttribute("fill", "#f2a64b");
+    marker.append(head);
+    defs.append(marker);
+    overlay.append(defs);
+    const squarePoint = (name: ChessSquare) => ({
+      x: (name.charCodeAt(0) - 97) * 100 + 50,
+      y: (8 - Number(name[1])) * 100 + 50
+    });
+    const from = squarePoint(analysisMove.from);
+    const to = squarePoint(analysisMove.to);
+    const line = document.createElementNS(svgNs, "line");
+    line.setAttribute("x1", String(from.x));
+    line.setAttribute("y1", String(from.y));
+    line.setAttribute("x2", String(to.x));
+    line.setAttribute("y2", String(to.y));
+    line.setAttribute("class", "neural-move-arrow");
+    line.setAttribute("marker-end", "url(#neural-arrow-head)");
+    overlay.append(line);
+    boardElement.append(overlay);
+  }
   renderStatus();
   renderClocks();
   renderEngine();
+}
+async function analyzePosition() {
+  if (!inference || aiThinking || finished) return;
+  const epoch = gameEpoch;
+  const fen = core.fen;
+  try {
+    const analysis = await decideNeuralMove(core, inference);
+    if (epoch !== gameEpoch || fen !== core.fen || aiThinking || finished) return;
+    analysisMove = { from: analysis.bestMove.from, to: analysis.bestMove.to };
+    renderBoard();
+  } catch (error) {
+    if (epoch === gameEpoch) {
+      aiError = error instanceof Error ? error.message : "Neural analysis failed.";
+      renderEngine();
+    }
+  }
 }
 async function runNeuralTurn() {
   if (!autopilotEnabled || !inference || aiThinking || finished || core.turn !== autopilotSide) return;
@@ -164,6 +217,7 @@ async function runNeuralTurn() {
   try {
     const decision = await decideNeuralMove(core, inference, getPersonalityProfile(personality));
     if (turnEpoch !== gameEpoch || finished || !autopilotEnabled || core.turn !== autopilotSide) return;
+    analysisMove = null;
     core.play({
       from: decision.move.from,
       to: decision.move.to,
@@ -181,6 +235,7 @@ async function runNeuralTurn() {
     if (turnEpoch === gameEpoch) {
       aiThinking = false;
       renderBoard();
+      if (!finished) void analyzePosition();
     }
   }
 }
@@ -200,9 +255,11 @@ function handleSquare(square: ChessSquare, piece: PieceAtSquare | null) {
         else blackMs += incrementSeconds * 1000;
       } else started = true;
       selected = null;
+      analysisMove = null;
       lastTick = Date.now();
       renderBoard();
       if (autopilotEnabled && core.turn === autopilotSide && !core.status.gameOver) void runNeuralTurn();
+      else void analyzePosition();
       return;
     }
   }
@@ -222,8 +279,10 @@ function resetGame() {
   blackMs = time.baseMs;
   incrementSeconds = time.increment;
   lastTick = Date.now();
+  analysisMove = null;
   renderBoard();
   if (autopilotEnabled && autopilotSide === "w") void runNeuralTurn();
+  else void analyzePosition();
 }
 async function loadNeuralModel() {
   try {
