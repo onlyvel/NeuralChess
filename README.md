@@ -40,6 +40,31 @@ npm run build
 
 The Firefox package is generated under `dist/firefox`. The CI workflow publishes `NeuralChess-Firefox.zip` to the [GitHub Releases page](https://github.com/onlyvel/NeuralChess/releases).
 
+## Mozilla Add-on source submission
+
+This repository contains the human-authored TypeScript, JavaScript, HTML, CSS, Python training code, extension manifest generator, and build configuration used to produce the Firefox add-on. Bundled third-party dependencies are installed from npm during the build and are not copied into this source archive. The ONNX model distributed with the extension is included as a tracked project asset; its training and export code is in `training/`.
+
+### Build environment
+
+- Operating systems: Ubuntu 22.04 or later, Windows 10/11, or macOS 13 or later.
+- Node.js: 22.x LTS (minimum supported by this project: 20.11).
+- npm: 10.x or later (included with Node.js 22).
+- Python: 3.10 or later is required only for the training scripts and training syntax checks; it is not required to build the browser extension.
+- Internet access is required during dependency installation.
+
+### Reproduce the Firefox extension
+
+1. Install Node.js 22.x from https://nodejs.org/ (npm is included).
+2. Download and extract this source archive, or clone https://github.com/onlyvel/NeuralChess.
+3. Open a terminal in the extracted `NeuralChess` directory.
+4. Install the project dependencies: `npm install`.
+5. Run the tests and TypeScript checks: `npm run check`.
+6. Build the Firefox extension: `npm run build:firefox`.
+7. The unpacked extension is generated in `dist/firefox/`. The build script writes the Firefox manifest, copies the tracked ONNX model and its manifest, and copies ONNX Runtime WebAssembly assets from the installed npm dependency.
+8. To create a ZIP for local testing, run from the repository root: `cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .` (on Windows, use the built-in Compress-Archive command or an equivalent ZIP utility).
+
+The build does not require a Mozilla account or signing credentials. Signing for self-distribution is a separate release step handled by the CI workflow when Mozilla API credentials are configured. Do not edit or minify the project source files before review.
+
 ## Fair play
 
 NeuralChess is intended for standalone play against the AI, learning, and permitted analysis. It must not provide hidden move assistance during competitive games against other people.
