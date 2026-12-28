@@ -309,7 +309,7 @@ function observe(): void {
     syncBoard();
     if (previous !== activeBoard) return;
     if (!activeBoard) return;
-    const signature = classText(activeBoard) + "|" + activeBoard.querySelectorAll(".piece").length;
+    const signature = classText(activeBoard) + "|" + Array.from(activeBoard.querySelectorAll(".piece")).map((piece) => classText(piece)).sort().join(",");
     if (signature !== lastMoveText) {
       lastMoveText = signature;
       clearArrow();
