@@ -78,12 +78,21 @@ jobs:
       - name: Package Firefox extension for release
         if: github.ref == 'refs/heads/main'
         run: cd dist/firefox && zip -qr ../../NeuralChess-Firefox.zip .
+      - name: Package Mozilla source submission
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p source-bundle
+          git archive HEAD | tar -x -C source-bundle
+          cp package-lock.json source-bundle/package-lock.json
+          cd source-bundle
+          zip -qr ../NeuralChess-Source.zip .
       - name: Publish Firefox release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           files: |
             NeuralChess-Firefox.zip
+            NeuralChess-Source.zip
             dist/signed/*.xpi
           tag_name: firefox-latest
           name: NeuralChess Firefox (latest)
