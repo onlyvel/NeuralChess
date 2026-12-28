@@ -158,6 +158,7 @@ function ensurePanel(): void {
 function clearArrow(): void {
   currentArrow?.remove();
   currentArrow = null;
+  currentArrowMove = null;
 }
 
 function renderArrow(board: HTMLElement, from: ChessSquare, to: ChessSquare): void {
@@ -326,8 +327,8 @@ function observe(): void {
     }
   });
   observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-fen", "fen"] });
-  window.addEventListener("resize", clearArrow, { passive: true });
-  window.addEventListener("scroll", clearArrow, { passive: true, capture: true });
+  window.addEventListener("resize", refreshArrow, { passive: true });
+  window.addEventListener("scroll", refreshArrow, { passive: true, capture: true });
   window.setInterval(syncBoard, 1800);
 }
 
