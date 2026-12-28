@@ -18,6 +18,7 @@ let modelManifest: NeuralModelManifest | null = null;
 let activeBoard: HTMLElement | null = null;
 let observer: MutationObserver | null = null;
 let currentArrow: SVGSVGElement | null = null;
+let currentArrowMove: { board: HTMLElement; from: ChessSquare; to: ChessSquare } | null = null;
 let analyzing = false;
 let lastFen = "";
 let panelStatus: HTMLElement | null = null;
@@ -204,6 +205,12 @@ function renderArrow(board: HTMLElement, from: ChessSquare, to: ChessSquare): vo
   svg.append(defs, line);
   document.documentElement.append(svg);
   currentArrow = svg;
+}
+
+function refreshArrow(): void {
+  if (!currentArrowMove || currentArrowMove.board !== activeBoard) return;
+  const move = currentArrowMove;
+  renderArrow(move.board, move.from, move.to);
 }
 
 function renderThreatSummary(core: ChessCore): string {
