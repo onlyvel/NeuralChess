@@ -46,7 +46,9 @@ jobs:
             const root = join('dist', browser);
             const extension = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
             if (extension.manifest_version !== 3) throw new Error(browser + ': invalid extension manifest.');
-            for (const file of ['board.html', 'inference-worker.js', 'models/manifest.json', 'models/neuralchess_phase3b.onnx']) {
+    if (!extension.content_scripts?.some((entry) => entry.matches?.includes('https://www.chess.com/*') && entry.js?.includes('chesscom-content.js'))) throw new Error(browser + ': Chess.com content script is not registered.');
+    if (!extension.web_accessible_resources?.some((entry) => entry.resources?.includes('inference-worker.js'))) throw new Error(browser + ': inference worker is not web accessible to Chess.com.');
+            for (const file of ['board.html', 'inference-worker.js', 'chesscom-content.js', 'models/manifest.json', 'models/neuralchess_phase3b.onnx']) {
               if (!statSync(join(root, file)).isFile()) throw new Error(browser + ': missing ' + file);
             }
             const packagedManifest = JSON.parse(readFileSync(join(root, 'models/manifest.json'), 'utf8'));
