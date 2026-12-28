@@ -80,6 +80,7 @@ function renderEngine() {
     engineButton.textContent = autopilotEnabled ? "Turn Autopilot off" : "Turn Autopilot on";
   }
   if (engineChip) engineChip.textContent = autopilotEnabled ? `AUTOPILOT · ${autopilotSide === "w" ? "WHITE" : "BLACK"}` : inference ? "NEURAL MODEL READY" : "NEURAL MODEL UNAVAILABLE";
+  if (autopilotSideSelect) autopilotSideSelect.disabled = aiThinking;
   if (autopilotButton) {
     autopilotButton.disabled = !inference;
     autopilotButton.classList.toggle("is-active", autopilotEnabled);
@@ -261,8 +262,6 @@ engineButton?.addEventListener("click", toggleAutopilot);
 autopilotButton?.addEventListener("click", toggleAutopilot);
 autopilotSideSelect?.addEventListener("change", () => {
   autopilotSide = autopilotSideSelect.value === "w" ? "w" : "b";
-  gameEpoch += 1;
-  aiThinking = false;
   aiError = null;
   renderBoard();
   if (autopilotEnabled && core.turn === autopilotSide) void runNeuralTurn();
