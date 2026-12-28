@@ -305,6 +305,7 @@ async function loadNeuralModel() {
     aiError = error instanceof Error ? error.message : "Unable to initialize neural inference.";
   }
   renderBoard();
+  if (inference) void analyzePosition();
 }
 timeControl?.addEventListener("change", () => {
   if (customTime) customTime.hidden = timeControl.value !== "custom";
