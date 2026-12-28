@@ -325,13 +325,13 @@ function observe(): void {
     syncBoard();
     if (previous !== activeBoard) return;
     if (!activeBoard) return;
-    const signature = classText(activeBoard) + "|" + Array.from(activeBoard.querySelectorAll(".piece")).map((piece) => classText(piece)).sort().join(",");
+    const signature = [classText(activeBoard), activeBoard.getAttribute("fen"), activeBoard.getAttribute("data-fen"), activeBoard.getAttribute("data-position"), readSideToMove(activeBoard) ?? "unknown", ...Array.from(activeBoard.querySelectorAll(".piece")).map((piece) => classText(piece)).sort()].join("|");
     if (signature !== lastMoveText) {
       lastMoveText = signature;
       clearArrow();
     }
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-fen", "fen"] });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-fen", "data-position", "data-turn", "data-side-to-move", "fen", "turn"] });
   window.addEventListener("resize", refreshArrow, { passive: true });
   window.addEventListener("scroll", refreshArrow, { passive: true, capture: true });
   window.setInterval(syncBoard, 1800);
