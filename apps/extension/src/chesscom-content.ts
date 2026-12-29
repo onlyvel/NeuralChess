@@ -304,7 +304,7 @@ async function loadModel(): Promise<void> {
     inference = await NeuralInferenceClient.load(runtimeUrl("inference-worker.js"), modelUrl, modelManifest.modelVersion, bytes);
     if (panelStatus) panelStatus.textContent = activeBoard
       ? "Neural model ready · " + inference.backend.toUpperCase()
-      : "Neural model ready. Open a Chess.com analysis board.";
+      : "Neural model ready. Open a Chess.com board.";
     if (analyzeButton) analyzeButton.disabled = !activeBoard;
   } catch (error) {
     if (panelStatus) panelStatus.textContent = error instanceof Error ? error.message : "Neural model failed to load.";
@@ -312,12 +312,16 @@ async function loadModel(): Promise<void> {
   }
 }
 
-function isAnalysisPage(): boolean {
-  return /^\/analysis(?:\/|$)/.test(location.pathname);
+function isSupportedChessComPage(): boolean {
+  const path = location.pathname;
+  // Keep NeuralChess off live human-vs-human competition pages.
+  if (/^\/play\/online(?:\/|$)/.test(path)) return false;
+  if (/^\/game\/(?:live|daily)(?:\/|$)/.test(path)) return false;
+  return true;
 }
 
 function syncBoard(): void {
-  if (!isAnalysisPage()) {
+  if (!isSupportedChessComPage()) {
     activeBoard = null;
     clearArrow();
     document.getElementById(ROOT_ID)?.remove();
@@ -337,7 +341,7 @@ function syncBoard(): void {
     if (panelStatus) panelStatus.textContent = inference ? "Analysis board detected. Select Analyze position." : "Analysis board detected. Loading neural model…";
   } else {
     if (analyzeButton) analyzeButton.disabled = true;
-    if (panelStatus) panelStatus.textContent = "Open a Chess.com analysis board to use NeuralChess.";
+    if (panelStatus) panelStatus.textContent = "Open a Chess.com board to use NeuralChess.";
   }
 }
 
