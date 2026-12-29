@@ -74,14 +74,14 @@ for (const target of targets) {
     ...common,
     background: { scripts: ["background.js"] },
     content_scripts: [{
-      matches: ["https://www.chess.com/analysis*", "https://chess.com/analysis*"],
+      matches: ["https://www.chess.com/*", "https://chess.com/*"],
       js: ["chesscom-content.js"],
       run_at: "document_idle",
       all_frames: false
     }],
     web_accessible_resources: [{
       resources: ["inference-worker.js", "models/*", "assets/*"],
-      matches: ["https://www.chess.com/analysis*", "https://chess.com/analysis*"]
+      matches: ["https://www.chess.com/*", "https://chess.com/*"]
     }],
     browser_specific_settings: {
       gecko: {
